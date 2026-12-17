@@ -56,11 +56,11 @@ export function HeroSection({
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden bg-[#F8FAFC] dark:bg-[#0B1220] pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 transition-colors"
+      className="relative overflow-hidden bg-[#F8FAFC] dark:bg-[#0B1220] pt-10 pb-24 sm:pt-14 sm:pb-28 lg:pt-16 lg:pb-32 transition-colors"
     >
-      {/* Dynamic Layered Wave Graphics matching the travel-modern screenshot layout */}
+      {/* Dynamic Layered Wave Graphics — stays low under left text column, sweeps up under right slider */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[320px] sm:h-[380px] lg:h-[460px] select-none overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[280px] sm:h-[340px] lg:h-[430px] select-none overflow-hidden"
         aria-hidden="true"
       >
         <svg
@@ -71,12 +71,12 @@ export function HeroSection({
         >
           {/* Upper Electric Blue sweeping ribbon wave */}
           <path
-            d="M0 398 C310 388, 565 340, 825 225 C1060 120, 1275 40, 1440 12 L1440 460 L0 460 Z"
+            d="M0 434 C380 436, 650 418, 865 316 C1080 214, 1280 105, 1440 44 L1440 460 L0 460 Z"
             fill="#0B4FFF"
           />
           {/* Lower Vibrant Orange sweeping ribbon wave overlapping cleanly */}
           <path
-            d="M0 422 C330 428, 630 375, 920 268 C1140 186, 1300 125, 1440 96 L1440 460 L0 460 Z"
+            d="M0 446 C420 450, 705 436, 955 352 C1170 278, 1320 192, 1440 142 L1440 460 L0 460 Z"
             fill="#FF5500"
           />
           {/* Crisp bottom edge baseline */}
@@ -122,7 +122,7 @@ export function HeroSection({
             </div>
 
             {/* 3 Concise Trust Points in clean 2-row / 2-column grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-3 max-w-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 pt-3 max-w-[470px]">
               <div className="flex items-center gap-2.5 text-[13px] sm:text-[14px] font-medium text-[#334155] dark:text-slate-200">
                 <ShieldCheck className="w-4 h-4 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0" />
                 <span>{t.trust1}</span>
@@ -143,7 +143,7 @@ export function HeroSection({
             <div
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
-              className="relative rounded-[28px] overflow-hidden bg-slate-200 dark:bg-slate-800 border-[3px] border-white dark:border-slate-700/90 shadow-[0_18px_45px_rgba(26,43,76,0.22)] aspect-[4/3] w-full"
+              className="relative rounded-[40px] overflow-hidden bg-slate-200 dark:bg-slate-800 border-[3px] border-white dark:border-slate-700/90 shadow-[0_18px_45px_rgba(26,43,76,0.22)] aspect-[4/3] w-full"
             >
               {/* Gusmun Brand Stamp on every featured vehicle photo */}
               <UnitBrandStamp />

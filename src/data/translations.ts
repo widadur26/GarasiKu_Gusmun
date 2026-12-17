@@ -103,7 +103,7 @@ export const COPY = {
         { value: '100%', label: 'Surat Asli & Siap Cek Samsat' },
         { value: 'Harga Pas', label: 'Sesuai Pasaran Second Cilacap' },
         { value: 'Bebas Banjir', label: 'Unit Pilihan Bukan Bekas Laka' },
-        { value: '2.400+', label: 'Unit Terjual di Area Cilacap' },
+        { value: '120+', label: 'Unit Terjual di Area Cilacap' },
       ],
       testimonialsTitle: 'Cerita Pembeli Area Cilacap & Sekitarnya',
       testimonials: [
@@ -290,7 +290,7 @@ export const COPY = {
         { value: '100%', label: 'Original Verified Documents' },
         { value: 'Fair Price', label: 'True Cilacap Market Value' },
         { value: 'Flood-Free', label: 'Accident-Free Curated Units' },
-        { value: '2,400+', label: 'Units Delivered Around Cilacap' },
+        { value: '120+', label: 'Units Delivered Around Cilacap' },
       ],
       testimonialsTitle: 'Stories from Cilacap Area Buyers',
       testimonials: [

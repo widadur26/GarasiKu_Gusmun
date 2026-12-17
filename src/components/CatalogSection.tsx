@@ -16,6 +16,7 @@ import {
   formatNumber,
 } from '../data/vehicles';
 import { UnitBrandStamp } from './UnitBrandStamp';
+import { BrandMarquee } from './BrandMarquee';
 
 export type CatalogFilter = 'all' | VehicleCategory;
 type SortOption = 'newest' | 'priceAsc' | 'kmAsc';
@@ -32,8 +33,8 @@ interface CatalogSectionProps {
 function estimateMonthly(price: number): number {
   const dp = price * 0.25;
   const principal = price - dp;
-  const months = 48;
-  const totalWithInterest = principal * (1 + 0.085 * (months / 12));
+  const months = 12;
+  const totalWithInterest = principal * (1 + 0.075 * (months / 12));
   return Math.round(totalWithInterest / months / 10000) * 10000;
 }
 
@@ -334,11 +335,11 @@ export function CatalogSection({
                           </div>
 
                           {/* Price & Installment */}
-                          <div className="mt-4 flex items-baseline justify-between gap-2">
-                            <span className="text-[20px] font-extrabold text-[#1A2B4C] dark:text-white tabular-nums">
+                          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                            <span className="text-[19px] font-extrabold text-[#1A2B4C] dark:text-white tabular-nums">
                               {formatIDR(unit.price)}
                             </span>
-                            <span className="text-[12px] font-semibold text-[#FF5500] tabular-nums whitespace-nowrap">
+                            <span className="text-[11.5px] font-semibold text-[#FF5500] tabular-nums whitespace-nowrap">
                               {t.estInstallment} {formatIDR(estMonthly)}
                               {t.perMonth}
                             </span>
@@ -401,6 +402,9 @@ export function CatalogSection({
             )}
           </div>
         )}
+
+        {/* Animated Automotive Brand Logo Marquee below unit catalog */}
+        <BrandMarquee lang={lang} />
       </div>
     </section>
   );

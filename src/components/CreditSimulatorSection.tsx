@@ -10,7 +10,11 @@ interface CreditSimulatorSectionProps {
   onApplyCredit: (summaryText: string) => void;
 }
 
-const TENOR_OPTIONS = [12, 24, 36, 48, 60];
+const TENOR_OPTIONS = [
+  { months: 3, labelId: '3 bln', labelEn: '3 mo' },
+  { months: 6, labelId: '6 bln', labelEn: '6 mo' },
+  { months: 12, labelId: '1 thn', labelEn: '1 yr' },
+];
 
 export function CreditSimulatorSection({
   lang,
@@ -20,9 +24,9 @@ export function CreditSimulatorSection({
 }: CreditSimulatorSectionProps) {
   const t = COPY[lang].credit;
   const [selectedUnitId, setSelectedUnitId] = useState<string>(units[0]?.id ?? '');
-  const [price, setPrice] = useState<number>(units[0]?.price ?? 184000000);
+  const [price, setPrice] = useState<number>(units[0]?.price ?? 112000000);
   const [dpPercent, setDpPercent] = useState<number>(25);
-  const [tenorMonths, setTenorMonths] = useState<number>(48);
+  const [tenorMonths, setTenorMonths] = useState<number>(12);
 
   useEffect(() => {
     if (prefillUnit) {
@@ -42,20 +46,22 @@ export function CreditSimulatorSection({
   // Standard automotive financing indicative formula
   const dpAmount = Math.round((price * dpPercent) / 100);
   const principal = Math.max(price - dpAmount, 0);
-  const annualFlatRate = tenorMonths <= 24 ? 0.075 : tenorMonths <= 36 ? 0.08 : 0.085;
+  const annualFlatRate = tenorMonths <= 3 ? 0.045 : tenorMonths <= 6 ? 0.06 : 0.075;
   const totalInterest = principal * annualFlatRate * (tenorMonths / 12);
   const monthlyInstallment = Math.round((principal + totalInterest) / tenorMonths / 1000) * 1000;
   const adminAndInsurance = Math.round(price * 0.025 + 1500000);
   const estimatedTotalDp = dpAmount + monthlyInstallment + adminAndInsurance;
 
   const selectedUnit = units.find((u) => u.id === selectedUnitId);
+  const selectedTenor = TENOR_OPTIONS.find((o) => o.months === tenorMonths) ?? TENOR_OPTIONS[2];
 
   const handleApply = () => {
     const unitLabel = selectedUnit ? selectedUnit.name : `${formatIDR(price)}`;
+    const tenorLabel = lang === 'ID' ? selectedTenor.labelId : selectedTenor.labelEn;
     const msg =
       lang === 'ID'
-        ? `Halo GarasiKu, saya ingin mengajukan simulasi kredit untuk ${unitLabel} (Harga ${formatIDR(price)}, DP ${dpPercent}%, Tenor ${tenorMonths} bulan, estimasi cicilan ${formatIDR(monthlyInstallment)}/bln).`
-        : `Hi GarasiKu, I would like to apply for financing on ${unitLabel} (Price ${formatIDR(price)}, DP ${dpPercent}%, Tenure ${tenorMonths} months, est. ${formatIDR(monthlyInstallment)}/mo).`;
+        ? `Halo Gusmun, saya ingin mengajukan simulasi kredit untuk ${unitLabel} (Harga ${formatIDR(price)}, DP ${dpPercent}%, Tenor ${tenorLabel}, estimasi cicilan ${formatIDR(monthlyInstallment)}/bln).`
+        : `Hi Gusmun, I would like to apply for financing on ${unitLabel} (Price ${formatIDR(price)}, DP ${dpPercent}%, Tenure ${tenorLabel}, est. ${formatIDR(monthlyInstallment)}/mo).`;
     onApplyCredit(msg);
   };
 
@@ -167,21 +173,21 @@ export function CreditSimulatorSection({
               <span className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-2.5">
                 {t.tenor}
               </span>
-              <div className="grid grid-cols-5 gap-2">
-                {TENOR_OPTIONS.map((m) => {
-                  const active = tenorMonths === m;
+              <div className="grid grid-cols-3 gap-3">
+                {TENOR_OPTIONS.map((opt) => {
+                  const active = tenorMonths === opt.months;
                   return (
                     <button
-                      key={m}
+                      key={opt.months}
                       type="button"
-                      onClick={() => setTenorMonths(m)}
-                      className={`py-2.5 rounded-xl text-[13px] font-bold border transition-all tabular-nums cursor-pointer ${
+                      onClick={() => setTenorMonths(opt.months)}
+                      className={`py-3 rounded-xl text-[14px] font-bold border transition-all tabular-nums cursor-pointer ${
                         active
                           ? 'bg-[#0B4FFF] border-[#0B4FFF] text-white shadow-sm'
                           : 'bg-[#F8FAFC] dark:bg-[#0D1526] border-slate-200 dark:border-slate-700 text-[#334155] dark:text-slate-300 hover:border-[#0B4FFF]'
                       }`}
                     >
-                      {m} <span className="hidden sm:inline font-medium">{t.months}</span>
+                      {lang === 'ID' ? opt.labelId : opt.labelEn}
                     </button>
                   );
                 })}
