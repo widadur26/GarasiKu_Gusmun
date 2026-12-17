@@ -27,6 +27,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes brand-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-brand-marquee {
+  display: flex;
+  width: max-content;
+  animation: brand-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.brand-marquee-wrap .brand-logo-item {
+  filter: grayscale(100%);
+  opacity: 0.62;
+  transition: filter 0.35s ease, opacity 0.35s ease, transform 0.25s ease;
+}
+
+.brand-marquee-wrap:hover .animate-brand-marquee,
+.brand-marquee-wrap.is-paused .animate-brand-marquee {
+  animation-play-state: paused;
+}
+
+.brand-marquee-wrap:hover .brand-logo-item,
+.brand-marquee-wrap.is-paused .brand-logo-item {
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
