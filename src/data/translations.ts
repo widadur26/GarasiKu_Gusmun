@@ -1,0 +1,378 @@
+export type Lang = 'ID' | 'EN';
+
+export const COPY = {
+  ID: {
+    utility: {
+      phone: '+62 812-9000-4545',
+      hours: 'Buka Setiap Hari',
+      location: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
+      email: 'gusmun25@gmail.com',
+    },
+    nav: {
+      home: 'Beranda',
+      cars: 'Mobil Bekas',
+      motorcycles: 'Motor Bekas',
+      credit: 'Simulasi Kredit',
+      location: 'Lokasi',
+      about: 'Tentang',
+      contact: 'Kontak',
+      sellCta: 'Jual Kendaraan',
+    },
+    hero: {
+      titleMain: 'Gusmun Jual Beli Mobil & Motor Second Cilacap, ',
+      titleAccent: 'Lebih Aman & Terpercaya.',
+      subtitle:
+        'Pilihan mobil dan motor second berkualitas di Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap yang terawat, surat-surat lengkap, pajak hidup, dan siap pakai dengan harga pasaran transparan.',
+      primaryCta: 'Lihat Katalog Unit',
+      secondaryCta: 'Konsultasi via WhatsApp',
+      trust1: 'Unit Terawat & Bebas Tabrak',
+      trust2: 'Surat Lengkap & Pajak Hidup',
+      trust3: 'Bisa Cash, Kredit & Tukar Tambah',
+    },
+    catalog: {
+      heading: 'Mau Cari Kendaraan Apa Hari Ini?',
+      subheading:
+        'Pilih kategori mobil bekas keluarga, motor matic harian, hingga simulasi cicilan ringan langsung dari showroom Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap.',
+      tabAll: 'Semua Unit',
+      tabCars: 'Mobil Bekas',
+      tabMotorcycles: 'Motor Bekas',
+      sortNewest: 'Tahun Terbaru',
+      sortPriceAsc: 'Harga Terendah',
+      sortKmAsc: 'KM Terendah',
+      estInstallment: 'Cicilan mulai',
+      perMonth: '/bln',
+      btnDetail: 'Detail & Cicilan',
+      btnWa: 'Tanya WA',
+      searchPlaceholder: 'Cari merek atau model (misal: Sigra, Avanza, Innova, BeAT, NMAX)...',
+      emptyTitle: 'Belum ada unit yang cocok',
+      emptyDesc: 'Coba ubah kata kunci pencarian atau pilih kategori lainnya.',
+      resetFilter: 'Reset Pencarian',
+    },
+    credit: {
+      heading: 'Simulasi Kredit Transparan',
+      subheading:
+        'Hitung estimasi cicilan bulanan sesuai uang muka dan tenor pilihan Anda. Tanpa biaya tersembunyi, dibantu hingga disetujui.',
+      selectUnit: 'Pilih Unit Referensi (Opsional)',
+      customPrice: 'Harga Kendaraan',
+      downPayment: 'Uang Muka (DP)',
+      tenor: 'Tenor Cicilan',
+      months: 'Bulan',
+      interestRate: 'Estimasi Bunga Flat',
+      monthlyEst: 'Estimasi Cicilan per Bulan',
+      loanPrincipal: 'Pokok Pembiayaan',
+      totalDpEst: 'Estimasi Total DP',
+      applyCta: 'Ajukan Simulasi via WhatsApp',
+      disclaimer:
+        'Perhitungan bersifat simulasi indikatif dengan asumsi asuransi TLO & biaya admin standar leasing rekanan resmi.',
+    },
+    locationSection: {
+      heading: 'Lokasi Showroom Gusmun Cilacap',
+      subheading:
+        'Silakan datang langsung untuk cek unit fisik, cek surat-surat asli, dan test drive dengan nyaman di showroom kami di wilayah Kesugihan, Cilacap.',
+      mapAriaLabel:
+        'Peta lokasi Showroom Gusmun di Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap, Jawa Tengah',
+      mapCaption: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
+      parkingNote: 'Akses Mobil & Parkir Luas',
+      addressLabel: 'Alamat Lengkap Showroom',
+      fullAddress:
+        'Jl. Puter, Rawajarit, Desa Menganti, Kec. Kesugihan, Kab. Cilacap, Jawa Tengah',
+      hoursLabel: 'Jam Operasional',
+      hoursValue: 'Buka Setiap Hari · 08.30 – 19.00 WIB (Bisa Janjian di Luar Jam)',
+      serviceLabel: 'Layanan di Lokasi',
+      serviceValue: 'Cek Unit & Test Drive · Cash / Kredit / Tukar Tambah · Bantuan Balik Nama',
+      contactLabel: 'Kontak Showroom',
+      routeTitle: 'Estimasi Jarak Menuju Showroom',
+      routes: [
+        { from: 'Dari Jl. Raya Menganti / Pasar Menganti', time: '± 5 menit' },
+        { from: 'Dari Alun-Alun / Pusat Kota Cilacap', time: '± 15 menit' },
+        { from: 'Dari Simpang Kesugihan / Stasiun Maos', time: '± 12 menit' },
+      ],
+      sharelocCta: 'Minta Shareloc via WA',
+      sharelocPrefill:
+        'Halo Gusmun, boleh minta shareloc alamat showroom Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap? Saya berencana mampir cek unit.',
+      copyAddress: 'Salin Alamat',
+      copiedAddress: 'Alamat Disalin',
+      recenterBtn: 'Pusatkan Pin',
+      openGmaps: 'Buka Google Maps',
+    },
+    about: {
+      heading: 'Kenapa Beli & Jual di Gusmun Jual Mobil & Motor Second?',
+      subheading:
+        'Setiap unit dipilih secara selektif sebelum masuk showroom Jl. Puter, Rawajarit, Menganti, Cilacap, dengan kondisi jujur dan harga wajar sesuai pasaran.',
+      stats: [
+        { value: '100%', label: 'Surat Asli & Siap Cek Samsat' },
+        { value: 'Harga Pas', label: 'Sesuai Pasaran Second Cilacap' },
+        { value: 'Bebas Banjir', label: 'Unit Pilihan Bukan Bekas Laka' },
+        { value: '2.400+', label: 'Unit Terjual di Area Cilacap' },
+      ],
+      testimonialsTitle: 'Cerita Pembeli Area Cilacap & Sekitarnya',
+      testimonials: [
+        {
+          name: 'Rendra Pratama',
+          role: 'Pembeli Honda Brio RS 2019 · Cilacap Kota',
+          quote:
+            'Awalnya ragu beli mobil second karena takut bekas tabrak. Di showroom Rawajarit Menganti unit dicek bareng apa adanya, boleh bawa mekanik sendiri, dan surat langsung beres.',
+        },
+        {
+          name: 'Nadia Kusuma',
+          role: 'Pembeli Yamaha NMAX 155 · Kesugihan, Cilacap',
+          quote:
+            'Tukar tambah motor lama ke NMAX 2020 di sini sangat transparan. Taksiran motor lama saya fair, pajak unit baru hidup panjang, mesin halus siap pakai harian.',
+        },
+      ],
+      contactTitle: 'Hubungi Showroom Cilacap atau Konsultasi Unit',
+      contactDesc:
+        'Datang langsung cek unit di Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap atau kirim pesan untuk tanya stok, kredit, dan penawaran jual kendaraan.',
+      address: 'Jl. Puter, Rawajarit, Menganti, Kec. Kesugihan, Kab. Cilacap, Jawa Tengah',
+      openHours: 'Senin – Minggu, 08.30 – 19.00 WIB',
+      formName: 'Nama Lengkap',
+      formPhone: 'Nomor WhatsApp',
+      formMessage: 'Pesan / Unit yang Diminati',
+      formSubmit: 'Kirim Pesan',
+      formSuccess: 'Pesan Anda terkirim! Tim kami di Cilacap akan menghubungi Anda dalam 15 menit.',
+    },
+    sellModal: {
+      title: 'Jual atau Tukar Tambah Kendaraan',
+      subtitle:
+        'Dapatkan estimasi harga pasaran second yang transparan dan jadwal cek unit gratis area Cilacap & sekitarnya. Pembayaran lunas di tempat.',
+      typeLabel: 'Jenis Kendaraan',
+      brandModel: 'Merek & Tipe (misal: Sigra / Avanza / BeAT)',
+      year: 'Tahun',
+      km: 'Jarak Tempuh (km)',
+      city: 'Kecamatan / Domisili',
+      whatsapp: 'Nomor WhatsApp Aktif',
+      submit: 'Dapatkan Penawaran Gratis',
+      successTitle: 'Permintaan Penawaran Diterima',
+      successDesc:
+        'Tim kami di Rawajarit, Menganti akan segera menghubungi nomor WhatsApp Anda untuk konfirmasi jadwal cek unit gratis.',
+      close: 'Tutup',
+    },
+    waModal: {
+      title: 'Konsultasi Langsung Gusmun',
+      subtitle: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap · 08.30 – 19.00 WIB.',
+      quickTopics: [
+        'Minta shareloc showroom Jl. Puter Rawajarit',
+        'Tanya stok & jadwal cek unit di Menganti',
+        'Konsultasi kredit & tukar tambah',
+        'Jual mobil atau motor second saya',
+      ],
+      placeholder: 'Tulis pesan Anda...',
+      sendBtn: 'Kirim Permintaan Chat',
+      sentMsg: 'Pesan Anda telah diteruskan ke konsultan WhatsApp (+62 812-9000-4545). Kami segera membalas!',
+      copyPhone: 'Salin Nomor WA',
+      copied: 'Nomor Disalin',
+    },
+    footer: {
+      tagline:
+        'Showroom terpercaya jual beli mobil bekas dan motor second pilihan di wilayah Cilacap, Jawa Tengah. Setiap unit kami seleksi langsung dengan kondisi mesin sehat, bodi rapi bebas bekas tabrak maupun banjir, surat STNK & BPKB asli lengkap, serta harga pasaran yang jujur dan transparan.',
+      coverageNote:
+        'Melayani transaksi cash, kredit ringan, dan tukar tambah untuk area Cilacap Kota, Kesugihan, Menganti, Maos, Sampang, Adipala, Kroya, hingga Banyumas.',
+      navTitle: 'Navigasi Cepat',
+      servicesTitle: 'Layanan & Keunggulan',
+      services: [
+        'Jual Beli Mobil & Motor Second Pilihan',
+        'Cek Unit Fisik & Test Drive di Showroom',
+        'Simulasi & Pengajuan Kredit Tenor Fleksibel',
+        'Tukar Tambah Kendaraan Harga Fair',
+        'Bantuan Cek Fisik, Pajak & Balik Nama Plat R',
+        'Jaminan Keaslian Surat STNK, BPKB & Faktur',
+      ],
+      contactTitle: 'Showroom & Jam Buka',
+      addressLabel: 'Alamat Showroom',
+      addressValue:
+        'Jl. Puter, Rawajarit, Desa Menganti, Kec. Kesugihan, Kab. Cilacap, Jawa Tengah',
+      hoursLabel: 'Jam Operasional',
+      hoursValue: 'Buka Setiap Hari · 08.30 – 19.00 WIB (Melayani janji temu di luar jam kerja)',
+      contactLabel: 'Kontak & Konsultasi',
+      rights: 'Hak cipta dilindungi.',
+      mapsNotice: 'Peta interaktif didukung oleh Google Maps.',
+    },
+  },
+  EN: {
+    utility: {
+      phone: '+62 812-9000-4545',
+      hours: 'Open Every Day',
+      location: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
+      email: 'gusmun25@gmail.com',
+    },
+    nav: {
+      home: 'Home',
+      cars: 'Used Cars',
+      motorcycles: 'Motorcycles',
+      credit: 'Credit Calc',
+      location: 'Location',
+      about: 'About',
+      contact: 'Contact',
+      sellCta: 'Sell Vehicle',
+    },
+    hero: {
+      titleMain: 'Gusmun Used Cars & Motorcycles Cilacap, ',
+      titleAccent: 'Safer & More Trusted.',
+      subtitle:
+        'Quality pre-owned cars and motorcycles at Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap with complete verified papers, active tax, and honest market pricing.',
+      primaryCta: 'Browse Catalog',
+      secondaryCta: 'Consult via WhatsApp',
+      trust1: 'Accident & Flood-Free Units',
+      trust2: 'Complete Papers & Active Tax',
+      trust3: 'Cash, Financing & Trade-In Ready',
+    },
+    catalog: {
+      heading: 'What Vehicle Are You Looking For Today?',
+      subheading:
+        'Browse quality pre-owned family cars, daily commuter scooters, or simulate monthly installments from our showroom on Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap.',
+      tabAll: 'All Units',
+      tabCars: 'Used Cars',
+      tabMotorcycles: 'Motorcycles',
+      sortNewest: 'Newest Year',
+      sortPriceAsc: 'Lowest Price',
+      sortKmAsc: 'Lowest Mileage',
+      estInstallment: 'Est. from',
+      perMonth: '/mo',
+      btnDetail: 'Details & Credit',
+      btnWa: 'Ask WA',
+      searchPlaceholder: 'Search brand or model (e.g. Sigra, Avanza, Innova, BeAT, NMAX)...',
+      emptyTitle: 'No matching vehicles found',
+      emptyDesc: 'Try adjusting your search keywords or switch categories.',
+      resetFilter: 'Reset Filter',
+    },
+    credit: {
+      heading: 'Transparent Credit Simulator',
+      subheading:
+        'Estimate your monthly payment based on down payment and loan tenure. Zero hidden fees with full leasing assistance.',
+      selectUnit: 'Select Reference Vehicle (Optional)',
+      customPrice: 'Vehicle Price',
+      downPayment: 'Down Payment (DP)',
+      tenor: 'Loan Tenure',
+      months: 'Months',
+      interestRate: 'Est. Flat Rate',
+      monthlyEst: 'Estimated Monthly Payment',
+      loanPrincipal: 'Financed Amount',
+      totalDpEst: 'Estimated Total DP',
+      applyCta: 'Apply via WhatsApp',
+      disclaimer:
+        'Estimates are indicative assuming standard TLO insurance and partner leasing administration fees.',
+    },
+    locationSection: {
+      heading: 'Gusmun Cilacap Showroom Location',
+      subheading:
+        'Visit us in person to inspect vehicles, verify original registration documents, and take a test drive at our showroom in Kesugihan, Cilacap.',
+      mapAriaLabel:
+        'Location map of Gusmun Showroom on Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap, Central Java',
+      mapCaption: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
+      parkingNote: 'Easy Car Access & Parking',
+      addressLabel: 'Full Showroom Address',
+      fullAddress:
+        'Jl. Puter, Rawajarit, Menganti, Kesugihan District, Cilacap Regency, Central Java',
+      hoursLabel: 'Opening Hours',
+      hoursValue: 'Open Daily · 08:30 – 19:00 WIB (After-hours by appointment)',
+      serviceLabel: 'On-Site Services',
+      serviceValue: 'Unit Viewing & Test Drive · Cash / Credit / Trade-In · Title Transfer Assistance',
+      contactLabel: 'Showroom Contact',
+      routeTitle: 'Estimated Travel Time to Showroom',
+      routes: [
+        { from: 'From Jl. Raya Menganti / Menganti Market', time: '± 5 mins' },
+        { from: 'From Cilacap City Center (Alun-Alun)', time: '± 15 mins' },
+        { from: 'From Kesugihan Junction / Maos Station', time: '± 12 mins' },
+      ],
+      sharelocCta: 'Request Pin via WA',
+      sharelocPrefill:
+        'Hi Gusmun, could you send the WhatsApp location pin for Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap? I would like to visit and view units.',
+      copyAddress: 'Copy Address',
+      copiedAddress: 'Address Copied',
+      recenterBtn: 'Center Pin',
+      openGmaps: 'Open Google Maps',
+    },
+    about: {
+      heading: 'Why Buy & Sell with Gusmun Used Cars & Motorcycles?',
+      subheading:
+        'Every unit is carefully curated at our Jl. Puter, Rawajarit, Menganti showroom with honest condition reports and fair Central Java market prices.',
+      stats: [
+        { value: '100%', label: 'Original Verified Documents' },
+        { value: 'Fair Price', label: 'True Cilacap Market Value' },
+        { value: 'Flood-Free', label: 'Accident-Free Curated Units' },
+        { value: '2,400+', label: 'Units Delivered Around Cilacap' },
+      ],
+      testimonialsTitle: 'Stories from Cilacap Area Buyers',
+      testimonials: [
+        {
+          name: 'Rendra Pratama',
+          role: 'Honda Brio RS 2019 Buyer · Cilacap',
+          quote:
+            'I used to hesitate buying used cars. At the Rawajarit Menganti showroom we checked everything openly, I could bring my own mechanic, and the paperwork went smoothly.',
+        },
+        {
+          name: 'Nadia Kusuma',
+          role: 'Yamaha NMAX 155 Buyer · Kesugihan, Cilacap',
+          quote:
+            'Traded in my older scooter for a 2020 NMAX. Fair appraisal, long active tax, and the bike condition matched every photo.',
+        },
+      ],
+      contactTitle: 'Contact Our Cilacap Showroom',
+      contactDesc:
+        'Drop by Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap for a test drive or send a message about available stock, financing, or selling your vehicle.',
+      address: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap, Central Java',
+      openHours: 'Monday – Sunday, 08:30 – 19:00 WIB',
+      formName: 'Full Name',
+      formPhone: 'WhatsApp Number',
+      formMessage: 'Message / Vehicle of Interest',
+      formSubmit: 'Send Message',
+      formSuccess: 'Message sent! Our Cilacap team will reach out within 15 minutes.',
+    },
+    sellModal: {
+      title: 'Sell or Trade-In Your Vehicle',
+      subtitle:
+        'Receive a transparent market valuation and schedule a free inspection around Cilacap. Fast same-day settlement.',
+      typeLabel: 'Vehicle Type',
+      brandModel: 'Brand & Model (e.g. Sigra / Avanza / BeAT)',
+      year: 'Year',
+      km: 'Mileage (km)',
+      city: 'District / Area',
+      whatsapp: 'Active WhatsApp Number',
+      submit: 'Get Free Valuation',
+      successTitle: 'Valuation Request Received',
+      successDesc:
+        'Our team in Rawajarit, Menganti will message you on WhatsApp shortly to confirm your free inspection slot.',
+      close: 'Close',
+    },
+    waModal: {
+      title: 'Gusmun Direct Consultation',
+      subtitle: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap · 08:30 – 19:00 WIB.',
+      quickTopics: [
+        'Request location pin for Jl. Puter Rawajarit',
+        'Check stock & schedule test drive in Menganti',
+        'Financing & trade-in consultation',
+        'Sell my used car or motorcycle',
+      ],
+      placeholder: 'Write your message...',
+      sendBtn: 'Send Chat Request',
+      sentMsg: 'Your message has been routed to our WhatsApp desk (+62 812-9000-4545). We will reply shortly!',
+      copyPhone: 'Copy WA Number',
+      copied: 'Number Copied',
+    },
+    footer: {
+      tagline:
+        'Your trusted showroom for quality pre-owned cars and motorcycles in Cilacap, Central Java. Every vehicle is hand-picked for healthy mechanical condition, accident- and flood-free bodywork, verified original STNK & BPKB papers, and transparent local market pricing.',
+      coverageNote:
+        'Serving cash purchases, flexible financing, and fair trade-ins across Cilacap City, Kesugihan, Menganti, Maos, Sampang, Adipala, Kroya, and Banyumas.',
+      navTitle: 'Quick Navigation',
+      servicesTitle: 'Services & Guarantees',
+      services: [
+        'Curated Pre-Owned Cars & Motorcycles',
+        'On-Site Physical Viewing & Test Drives',
+        'Flexible Installment & Leasing Assistance',
+        'Transparent Fair-Value Trade-In Offers',
+        'Annual Tax & Local Title Transfer Support',
+        'Verified Original STNK, BPKB & Invoice Guarantee',
+      ],
+      contactTitle: 'Showroom & Hours',
+      addressLabel: 'Showroom Address',
+      addressValue:
+        'Jl. Puter, Rawajarit, Menganti, Kesugihan District, Cilacap Regency, Central Java',
+      hoursLabel: 'Opening Hours',
+      hoursValue: 'Open Daily · 08:30 – 19:00 WIB (After-hours viewing by appointment)',
+      contactLabel: 'Contact & Consultation',
+      rights: 'All rights reserved.',
+      mapsNotice: 'Interactive map powered by Google Maps.',
+    },
+  },
+} as const;
