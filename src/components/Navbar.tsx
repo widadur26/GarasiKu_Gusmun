@@ -12,7 +12,6 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { COPY, Lang } from '../data/translations';
-import { GarasiKuMark } from './Icons';
 
 export type NavSectionKey =
   | 'beranda'
@@ -93,17 +92,13 @@ export function Navbar({
             e.preventDefault();
             handleNavClick('beranda');
           }}
-          className="inline-flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B4FFF] rounded-lg"
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B4FFF] rounded-lg"
         >
-          <GarasiKuMark className="w-11 h-9 sm:w-12 sm:h-10 shrink-0" />
-          <div className="flex flex-col leading-none">
-            <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[#13264A] dark:text-white leading-none">
-              Gusmun
-            </span>
-            <span className="mt-0.5 text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.05em] text-[#E65A1A] uppercase whitespace-nowrap leading-tight">
-              JUAL MOBIL &amp; MOTOR SECOND
-            </span>
-          </div>
+          <img
+            src="/assets/garasiku-logo.png"
+            alt="Gusmun Jual Mobil dan Motor Second"
+            className="h-10 w-auto max-w-[190px] sm:max-w-[220px] object-contain"
+          />
         </a>
 
         {/* Zone 2: Clean horizontal nav links */}

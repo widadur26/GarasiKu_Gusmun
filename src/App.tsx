@@ -331,17 +331,11 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Column 1: Brand Profile & Coverage */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="inline-flex items-center gap-2">
-              <GarasiKuMark className="w-12 h-10 shrink-0" inverted />
-              <div className="flex flex-col leading-none">
-                <span className="text-[22px] font-extrabold tracking-tight text-white leading-none">
-                  Gusmun
-                </span>
-                <span className="mt-0.5 text-[9.5px] font-bold tracking-[0.05em] text-[#FF7A33] uppercase whitespace-nowrap leading-tight">
-                  JUAL MOBIL &amp; MOTOR SECOND
-                </span>
-              </div>
-            </div>
+            <img
+              src="/assets/garasiku-logo.png"
+              alt="Gusmun Jual Mobil dan Motor Second"
+              className="h-12 w-auto max-w-[260px] object-contain"
+            />
 
             <p className="text-[13.5px] text-white/75 leading-relaxed">
               {footerCopy.tagline}
