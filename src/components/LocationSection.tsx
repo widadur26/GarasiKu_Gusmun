@@ -22,7 +22,6 @@ import {
   Crosshair,
   ExternalLink,
   Loader2,
-  AlertCircle,
 } from 'lucide-react';
 import { COPY, Lang } from '../data/translations';
 import { WhatsAppIcon } from './Icons';
@@ -44,6 +43,9 @@ const SHOWROOM_SEARCH_QUERY =
 const FALLBACK_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   SHOWROOM_SEARCH_QUERY,
 )}`;
+const EMBED_MAPS_URL = `https://www.google.com/maps?q=${encodeURIComponent(
+  SHOWROOM_SEARCH_QUERY,
+)}&output=embed`;
 
 // Neutral Indonesia overview until Google Places API (New) resolves the showroom coordinates
 const NEUTRAL_INITIAL_CENTER: google.maps.LatLngLiteral = {
@@ -58,6 +60,25 @@ function isQuotaError(err: unknown): boolean {
     msg.includes('OVER_QUERY_LIMIT') ||
     msg.includes('QuotaExceeded') ||
     msg.includes('429')
+  );
+}
+
+function GoogleMapsEmbed({ lang }: { lang: Lang }) {
+  return (
+    <div className="relative w-full h-[380px] sm:h-[430px] bg-slate-100 dark:bg-[#0F1B30]">
+      <iframe
+        title={
+          lang === 'ID'
+            ? 'Peta lokasi Showroom Gusmun Cilacap'
+            : 'Gusmun Cilacap showroom location map'
+        }
+        src={EMBED_MAPS_URL}
+        className="absolute inset-0 w-full h-full border-0"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+      />
+    </div>
   );
 }
 
@@ -209,28 +230,7 @@ function ShowroomMapCanvas({
     apiStatus === APILoadingStatus.FAILED ||
     apiStatus === APILoadingStatus.AUTH_FAILURE
   ) {
-    return (
-      <div className="w-full h-[380px] sm:h-[430px] flex flex-col items-center justify-center p-6 text-center bg-slate-100 dark:bg-[#0F1B30]">
-        <AlertCircle className="w-10 h-10 text-[#FF5500] mb-3" />
-        <p className="text-[15px] font-bold text-[#1A2B4C] dark:text-white">
-          {lang === 'ID'
-            ? 'Peta Google Maps belum dapat dimuat'
-            : 'Google Maps could not be loaded'}
-        </p>
-        <p className="mt-1 text-[13px] text-[#475569] dark:text-slate-300 max-w-sm">
-          {SHOWROOM_SEARCH_QUERY}
-        </p>
-        <a
-          href={FALLBACK_MAPS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[13px] font-semibold transition-colors"
-        >
-          <span>{lang === 'ID' ? 'Buka di Google Maps' : 'Open in Google Maps'}</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
-    );
+    return <GoogleMapsEmbed lang={lang} />;
   }
 
   return (
@@ -361,21 +361,7 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                 />
               </APIProvider>
             ) : (
-              <div className="w-full h-[380px] sm:h-[430px] flex flex-col items-center justify-center p-6 text-center bg-slate-100 dark:bg-[#0F1B30]">
-                <MapPin className="w-10 h-10 text-[#FF5500] mb-3" />
-                <p className="text-[15px] font-bold text-[#1A2B4C] dark:text-white">
-                  {t.mapCaption}
-                </p>
-                <a
-                  href={FALLBACK_MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[13px] font-semibold transition-colors"
-                >
-                  <span>{t.openGmaps}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              <GoogleMapsEmbed lang={lang} />
             )}
 
             {/* Bottom Map Action & Caption Strip */}
