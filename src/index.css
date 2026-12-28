@@ -60,9 +60,91 @@
   opacity: 1;
 }
 
+/* Sleek subtle scrollbar for dashboard sidebar */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.38);
+}
+
+@keyframes text-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-headline-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #0D5466 0%,
+    #187C91 12%,
+    #BC832A 22%,
+    #E3AC44 26%,
+    #BC832A 30%,
+    #187C91 40%,
+    #0D5466 50%,
+    #187C91 62%,
+    #BC832A 72%,
+    #E3AC44 76%,
+    #BC832A 80%,
+    #187C91 90%,
+    #0D5466 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-gradient-flow 4.2s linear infinite;
+}
+
+.dark .animate-headline-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #52BDD1 0%,
+    #7CD4E3 14%,
+    #E7B85E 25%,
+    #BC832A 36%,
+    #52BDD1 50%,
+    #7CD4E3 64%,
+    #E7B85E 75%,
+    #BC832A 86%,
+    #52BDD1 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-gradient-flow 4.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-headline-gradient {
+    animation: none;
+    background-position: 45% 50%;
   }
   *,
   *::before,

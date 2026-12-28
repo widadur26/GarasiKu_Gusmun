@@ -1,4 +1,5 @@
 export type VehicleCategory = 'car' | 'motorcycle';
+export type VehicleAvailability = 'tersedia' | 'dipesan' | 'terjual';
 
 export interface VehicleUnit {
   id: string;
@@ -20,6 +21,7 @@ export interface VehicleUnit {
   captionEn: string;
   image: string;
   featuredInHero?: boolean;
+  availability?: VehicleAvailability;
   inspectionSummary: {
     exterior: string;
     engine: string;

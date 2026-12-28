@@ -3,7 +3,7 @@ export type Lang = 'ID' | 'EN';
 export const COPY = {
   ID: {
     utility: {
-      phone: '+62 812-9000-4545',
+      phone: '+62 889-5096-923',
       hours: 'Buka Setiap Hari',
       location: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
       email: 'gusmun25@gmail.com',
@@ -158,7 +158,7 @@ export const COPY = {
       ],
       placeholder: 'Tulis pesan Anda...',
       sendBtn: 'Kirim Permintaan Chat',
-      sentMsg: 'Pesan Anda telah diteruskan ke konsultan WhatsApp (+62 812-9000-4545). Kami segera membalas!',
+      sentMsg: 'Pesan Anda telah diteruskan ke WhatsApp Owner (+62 889-5096-923). Kami segera membalas!',
       copyPhone: 'Salin Nomor WA',
       copied: 'Nomor Disalin',
     },
@@ -190,7 +190,7 @@ export const COPY = {
   },
   EN: {
     utility: {
-      phone: '+62 812-9000-4545',
+      phone: '+62 889-5096-923',
       hours: 'Open Every Day',
       location: 'Jl. Puter, Rawajarit, Menganti, Kesugihan, Cilacap',
       email: 'gusmun25@gmail.com',
@@ -345,7 +345,7 @@ export const COPY = {
       ],
       placeholder: 'Write your message...',
       sendBtn: 'Send Chat Request',
-      sentMsg: 'Your message has been routed to our WhatsApp desk (+62 812-9000-4545). We will reply shortly!',
+      sentMsg: 'Your message has been routed to Owner WhatsApp (+62 889-5096-923). We will reply shortly!',
       copyPhone: 'Copy WA Number',
       copied: 'Number Copied',
     },

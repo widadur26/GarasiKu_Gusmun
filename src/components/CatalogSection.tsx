@@ -17,6 +17,7 @@ import {
 } from '../data/vehicles';
 import { UnitBrandStamp } from './UnitBrandStamp';
 import { BrandMarquee } from './BrandMarquee';
+import { ScrollReveal } from './ScrollReveal';
 
 export type CatalogFilter = 'all' | VehicleCategory;
 type SortOption = 'newest' | 'priceAsc' | 'kmAsc';
@@ -136,25 +137,25 @@ export function CatalogSection({
   return (
     <section
       id="katalog"
-      className="py-16 sm:py-20 bg-[#F8FAFC] dark:bg-[#0D1526] transition-colors"
+      className="py-16 sm:py-20 bg-white dark:bg-[#082128] transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading + Category Filter */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <div className="max-w-2xl">
-            <h2 className="text-[28px] sm:text-[36px] font-extrabold tracking-tight text-[#1A2B4C] dark:text-white leading-tight text-balance">
+          <ScrollReveal className="max-w-2xl">
+            <h2 className="text-[28px] sm:text-[36px] font-extrabold tracking-tight text-[#0D5466] dark:text-white leading-tight text-balance">
               {t.heading}
             </h2>
             <p className="mt-3 text-[15px] sm:text-[16px] text-[#475569] dark:text-slate-300 leading-relaxed">
               {t.subheading}
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Interactive Category Segmented Filter */}
           <div
             role="tablist"
             aria-label="Kategori kendaraan"
-            className="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 shadow-xs self-start lg:self-auto"
+            className="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 shadow-xs self-start lg:self-auto"
           >
             {(
               [
@@ -173,8 +174,8 @@ export function CatalogSection({
                   onClick={() => onChangeFilter(tab.key)}
                   className={`px-4 sm:px-5 py-2 rounded-full text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-[#0B4FFF] text-white shadow-sm'
-                      : 'text-[#475569] dark:text-slate-300 hover:text-[#1A2B4C] dark:hover:text-white'
+                      ? 'bg-[#0D5466] text-white shadow-sm'
+                      : 'text-[#475569] dark:text-slate-300 hover:text-[#0D5466] dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -193,7 +194,7 @@ export function CatalogSection({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full pl-11 pr-4 py-2.5 rounded-full bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 text-[14px] text-[#1A2B4C] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0B4FFF] focus:ring-2 focus:ring-[#0B4FFF]/15 transition-all"
+              className="w-full pl-11 pr-4 py-2.5 rounded-full bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 text-[14px] text-[#0D5466] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0D5466] focus:ring-2 focus:ring-[#0D5466]/15 transition-all"
             />
           </div>
 
@@ -204,7 +205,7 @@ export function CatalogSection({
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Urutkan unit"
-                className="px-4 py-2.5 rounded-full bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 text-[13px] font-medium text-[#1A2B4C] dark:text-slate-200 focus:outline-none focus:border-[#0B4FFF] cursor-pointer"
+                className="px-4 py-2.5 rounded-full bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 text-[13px] font-medium text-[#0D5466] dark:text-slate-200 focus:outline-none focus:border-[#0D5466] cursor-pointer"
               >
                 <option value="newest">{t.sortNewest}</option>
                 <option value="priceAsc">{t.sortPriceAsc}</option>
@@ -221,7 +222,7 @@ export function CatalogSection({
                   type="button"
                   onClick={handlePrev}
                   aria-label="Slide kendaraan sebelumnya"
-                  className="w-10 h-10 rounded-full bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 hover:border-[#0B4FFF] text-[#1A2B4C] dark:text-white flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 hover:border-[#0D5466] text-[#0D5466] dark:text-white flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -229,7 +230,7 @@ export function CatalogSection({
                   type="button"
                   onClick={handleNext}
                   aria-label="Slide kendaraan berikutnya"
-                  className="w-10 h-10 rounded-full bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 hover:border-[#0B4FFF] text-[#1A2B4C] dark:text-white flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 hover:border-[#0D5466] text-[#0D5466] dark:text-white flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -240,8 +241,8 @@ export function CatalogSection({
 
         {/* Horizontal Sliding Vehicle Carousel */}
         {filteredUnits.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 p-12 text-center">
-            <p className="text-lg font-bold text-[#1A2B4C] dark:text-white">
+          <div className="rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 p-12 text-center">
+            <p className="text-lg font-bold text-[#0D5466] dark:text-white">
               {t.emptyTitle}
             </p>
             <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400">
@@ -253,7 +254,7 @@ export function CatalogSection({
                 setQuery('');
                 onChangeFilter('all');
               }}
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B4FFF] text-white text-sm font-semibold hover:bg-[#083ED4] transition-colors cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0D5466] text-white text-sm font-semibold hover:bg-[#093E4B] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>{t.resetFilter}</span>
@@ -281,11 +282,28 @@ export function CatalogSection({
                     return (
                       <article
                         key={unit.id}
-                        className="group rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B4FFF]/40 dark:hover:border-[#4C82FF]/50 flex flex-col"
+                        className="group rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D5466]/40 dark:hover:border-[#BC832A]/50 flex flex-col"
                       >
                         {/* 4:3 Full-Bleed Photo + Gusmun Brand Logo Stamp */}
                         <div className="relative aspect-[4/3] bg-slate-200 dark:bg-slate-800 overflow-hidden">
                           <UnitBrandStamp compact />
+                          {unit.availability && unit.availability !== 'tersedia' && (
+                            <span
+                              className={`absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide shadow-md ${
+                                unit.availability === 'terjual'
+                                  ? 'bg-slate-900/90 text-white'
+                                  : 'bg-[#BC832A] text-white'
+                              }`}
+                            >
+                              {unit.availability === 'terjual'
+                                ? lang === 'ID'
+                                  ? 'Terjual'
+                                  : 'Sold'
+                                : lang === 'ID'
+                                ? 'Dipesan'
+                                : 'Reserved'}
+                            </span>
+                          )}
                           {!hasErr ? (
                             <img
                               src={unit.image}
@@ -298,7 +316,7 @@ export function CatalogSection({
                               className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-[#1A2B4C] to-[#0B4FFF] flex items-center justify-center p-6 text-white font-bold text-center">
+                            <div className="w-full h-full bg-gradient-to-br from-[#0D5466] to-[#0D5466] flex items-center justify-center p-6 text-white font-bold text-center">
                               {unit.name}
                             </div>
                           )}
@@ -307,7 +325,7 @@ export function CatalogSection({
                         {/* Card Body */}
                         <div className="p-5 flex-1 flex flex-col">
                           <div className="flex items-center gap-2 text-[12px] font-medium text-[#64748B] dark:text-slate-400">
-                            <span className="text-[#0B4FFF] dark:text-[#4C82FF] font-semibold">
+                            <span className="text-[#0D5466] dark:text-[#BC832A] font-semibold">
                               {unit.bodyType}
                             </span>
                             <span aria-hidden="true">·</span>
@@ -316,7 +334,7 @@ export function CatalogSection({
                             <span>{unit.plateCode}</span>
                           </div>
 
-                          <h3 className="mt-1.5 text-[18px] font-bold text-[#1A2B4C] dark:text-white leading-snug">
+                          <h3 className="mt-1.5 text-[18px] font-bold text-[#0D5466] dark:text-white leading-snug">
                             {unit.name}
                           </h3>
 
@@ -336,10 +354,10 @@ export function CatalogSection({
 
                           {/* Price & Installment */}
                           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                            <span className="text-[19px] font-extrabold text-[#1A2B4C] dark:text-white tabular-nums">
+                            <span className="text-[19px] font-extrabold text-[#0D5466] dark:text-white tabular-nums">
                               {formatIDR(unit.price)}
                             </span>
-                            <span className="text-[11.5px] font-semibold text-[#FF5500] tabular-nums whitespace-nowrap">
+                            <span className="text-[11.5px] font-semibold text-[#8F6018] dark:text-[#BC832A] tabular-nums whitespace-nowrap">
                               {t.estInstallment} {formatIDR(estMonthly)}
                               {t.perMonth}
                             </span>
@@ -350,7 +368,7 @@ export function CatalogSection({
                             <button
                               type="button"
                               onClick={() => onBookUnit(unit)}
-                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0D5466] hover:bg-[#093E4B] text-white text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
                             >
                               <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
                               <span>{lang === 'ID' ? 'Pesan Unit' : 'Reserve Unit'}</span>
@@ -359,7 +377,7 @@ export function CatalogSection({
                             <button
                               type="button"
                               onClick={() => onSelectUnitDetail(unit)}
-                              className="inline-flex items-center justify-center gap-1 px-4 py-2.5 rounded-full bg-[#F8FAFC] dark:bg-[#1B2B4B] hover:bg-slate-200/70 dark:hover:bg-[#243860] border border-slate-200 dark:border-slate-700 text-[#1A2B4C] dark:text-slate-100 text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center justify-center gap-1 px-4 py-2.5 rounded-full bg-[#F8FAFC] dark:bg-[#14424E] hover:bg-slate-200/70 dark:hover:bg-[#195261] border border-slate-200 dark:border-slate-700 text-[#0D5466] dark:text-slate-100 text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
                             >
                               <span>{lang === 'ID' ? 'Detail' : 'Details'}</span>
                               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -392,7 +410,7 @@ export function CatalogSection({
                       onClick={() => setPageIndex(idx)}
                       className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                         active
-                          ? 'w-8 bg-[#FF5500]'
+                          ? 'w-8 bg-[#BC832A]'
                           : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
                       }`}
                     />

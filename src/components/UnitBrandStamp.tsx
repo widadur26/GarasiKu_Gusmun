@@ -23,7 +23,7 @@ export function UnitBrandStamp({ compact = false }: UnitBrandStampProps) {
         >
           Gusmun
         </span>
-        <span className="text-[7.5px] font-bold tracking-[0.08em] text-[#FF8A4C] uppercase mt-0.5 leading-none">
+        <span className="text-[7.5px] font-bold tracking-[0.08em] text-[#DCAA52] uppercase mt-0.5 leading-none">
           CILACAP
         </span>
       </div>

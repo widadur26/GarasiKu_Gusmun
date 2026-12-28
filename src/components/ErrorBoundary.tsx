@@ -35,10 +35,10 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1220] p-6">
-          <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 p-7 text-center shadow-lg space-y-4">
-            <AlertTriangle className="w-11 h-11 text-[#FF5500] mx-auto" />
-            <h1 className="text-[19px] font-extrabold text-[#1A2B4C] dark:text-white">
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#06181D] p-6">
+          <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 p-7 text-center shadow-lg space-y-4">
+            <AlertTriangle className="w-11 h-11 text-[#8F6018] dark:text-[#BC832A] mx-auto" />
+            <h1 className="text-[19px] font-extrabold text-[#0D5466] dark:text-white">
               Ups, Ada Kendala Teknis
             </h1>
             <p className="text-[14px] text-[#475569] dark:text-slate-300 leading-relaxed">
@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0D5466] hover:bg-[#093E4B] text-white text-[13px] font-semibold transition-colors cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Muat Ulang Halaman</span>

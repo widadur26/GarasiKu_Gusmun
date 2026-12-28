@@ -70,7 +70,7 @@ const BRAND_ITEMS: BrandItem[] = [
     renderLogo: () => (
       <svg viewBox="0 0 64 52" className="w-12 h-10" fill="none" aria-hidden="true">
         {/* Authentic BMW Roundel: Silver Rim, Black Outer Ring, Bavarian Blue & White Quadrants */}
-        <circle cx="32" cy="26" r="21.5" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.8" />
+        <circle cx="32" cy="26" r="21.5" fill="#0A242B" stroke="#CBD5E1" strokeWidth="1.8" />
         <circle cx="32" cy="26" r="13.2" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
         {/* Official BMW Sky Blue Quadrants */}
         <path d="M32 26 L32 12.8 A13.2 13.2 0 0 0 18.8 26 Z" fill="#0066B1" />
@@ -267,11 +267,11 @@ export function BrandMarquee({ lang }: BrandMarqueeProps) {
       >
         {/* Soft Left & Right Edge Fade Masks */}
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-24 z-10 bg-gradient-to-r from-white dark:from-[#0B1220] to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-24 z-10 bg-gradient-to-r from-white dark:from-[#06181D] to-transparent"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-24 z-10 bg-gradient-to-l from-white dark:from-[#0B1220] to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-24 z-10 bg-gradient-to-l from-white dark:from-[#06181D] to-transparent"
           aria-hidden="true"
         />
 
@@ -291,7 +291,7 @@ export function BrandMarquee({ lang }: BrandMarqueeProps) {
                   <div className="drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
                     {brand.renderLogo()}
                   </div>
-                  <span className="text-[12px] font-semibold tracking-wide text-[#334155] dark:text-slate-300 group-hover:text-[#1A2B4C] dark:group-hover:text-white transition-colors whitespace-nowrap">
+                  <span className="text-[12px] font-semibold tracking-wide text-[#334155] dark:text-slate-300 group-hover:text-[#0D5466] dark:group-hover:text-white transition-colors whitespace-nowrap">
                     {brand.name}
                   </span>
                 </div>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { COPY, Lang } from '../data/translations';
 import { WhatsAppIcon } from './Icons';
+import { ScrollReveal } from './ScrollReveal';
 
 interface LocationSectionProps {
   lang: Lang;
@@ -65,7 +66,7 @@ function isQuotaError(err: unknown): boolean {
 
 function GoogleMapsEmbed({ lang }: { lang: Lang }) {
   return (
-    <div className="relative w-full h-[380px] sm:h-[430px] bg-slate-100 dark:bg-[#0F1B30]">
+    <div className="relative w-full h-[380px] sm:h-[430px] bg-slate-100 dark:bg-[#0B2A33]">
       <iframe
         title={
           lang === 'ID'
@@ -244,7 +245,6 @@ function ShowroomMapCanvas({
         streetViewControl={true}
         zoomControl={true}
         fullscreenControl={true}
-        internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         className="w-full h-full"
       >
         {resolvedPlace && (
@@ -255,8 +255,8 @@ function ShowroomMapCanvas({
             onClick={() => setInfoOpen(true)}
           >
             <Pin
-              background="#FF5500"
-              borderColor="#1A2B4C"
+              background="#BC832A"
+              borderColor="#0D5466"
               glyphColor="#FFFFFF"
               scale={1.15}
             />
@@ -269,8 +269,8 @@ function ShowroomMapCanvas({
             maxWidth={270}
             onCloseClick={handleCloseInfo}
           >
-            <div className="p-1 text-[#1A2B4C] font-sans">
-              <p className="text-[13px] font-extrabold leading-snug text-[#1A2B4C]">
+            <div className="p-1 text-[#0D5466] font-sans">
+              <p className="text-[13px] font-extrabold leading-snug text-[#0D5466]">
                 {resolvedPlace.displayName}
               </p>
               <p className="mt-1 text-[12px] text-[#475569] leading-snug">
@@ -280,7 +280,7 @@ function ShowroomMapCanvas({
                 href={resolvedPlace.googleMapsURI}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#0B4FFF] hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#0D5466] hover:underline"
               >
                 <span>
                   {lang === 'ID' ? 'Petunjuk Arah Google Maps' : 'Get Google Maps Directions'}
@@ -294,8 +294,8 @@ function ShowroomMapCanvas({
 
       {/* Subtle loading indicator while resolving Jl. Puter pin */}
       {isSearching && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 text-[#1A2B4C] text-[12px] font-semibold shadow-md border border-slate-200">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B4FFF]" />
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 text-[#0D5466] text-[12px] font-semibold shadow-md border border-slate-200">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0D5466]" />
           <span>
             {lang === 'ID' ? 'Mencari titik Jl. Puter, Rawajarit...' : 'Locating Jl. Puter, Rawajarit...'}
           </span>
@@ -303,7 +303,7 @@ function ShowroomMapCanvas({
       )}
 
       {lookupError && !isSearching && (
-        <div className="absolute bottom-3 left-3 right-14 z-10 px-3 py-2 rounded-xl bg-white/95 text-[#1A2B4C] text-[12px] shadow-md border border-slate-200">
+        <div className="absolute bottom-3 left-3 right-14 z-10 px-3 py-2 rounded-xl bg-white/95 text-[#0D5466] text-[12px] shadow-md border border-slate-200">
           {lookupError}
         </div>
       )}
@@ -330,22 +330,22 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
   return (
     <section
       id="lokasi"
-      className="py-16 sm:py-20 bg-[#F8FAFC] dark:bg-[#0D1526] border-y border-slate-200/70 dark:border-slate-800/80 transition-colors"
+      className="py-16 sm:py-20 bg-[#F6F9F9] dark:bg-[#082128] border-y border-slate-200/70 dark:border-slate-800/80 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-[28px] sm:text-[36px] font-extrabold tracking-tight text-[#1A2B4C] dark:text-white leading-tight text-balance">
+        <ScrollReveal className="max-w-2xl mb-10">
+          <h2 className="text-[28px] sm:text-[36px] font-extrabold tracking-tight text-[#0D5466] dark:text-white leading-tight text-balance">
             {t.heading}
           </h2>
           <p className="mt-3 text-[15px] sm:text-[16px] text-[#475569] dark:text-slate-300 leading-relaxed">
             {t.subheading}
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
           {/* Left: Real Interactive Google Maps Platform View */}
-          <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+          <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
             {mapsApiKey ? (
               <APIProvider
                 apiKey={mapsApiKey}
@@ -365,9 +365,9 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
             )}
 
             {/* Bottom Map Action & Caption Strip */}
-            <div className="px-5 py-3.5 bg-white dark:bg-[#131F36] border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 min-w-0">
-                <MapPin className="w-4 h-4 text-[#FF5500] shrink-0" />
+            <div className="px-5 py-3.5 bg-white dark:bg-[#0B2A33] border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 min-w-0">
+                <MapPin className="w-4 h-4 text-[#8F6018] dark:text-[#BC832A] shrink-0" />
                 <span className="truncate">{t.mapCaption}</span>
               </div>
 
@@ -376,9 +376,9 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                   <button
                     type="button"
                     onClick={() => setRecenterSignal((n) => n + 1)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-[#1B2B4B] hover:bg-slate-200 dark:hover:bg-[#243860] text-[#1A2B4C] dark:text-slate-100 text-[12px] font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-[#14424E] hover:bg-slate-200 dark:hover:bg-[#195261] text-[#0D5466] dark:text-slate-100 text-[12px] font-semibold transition-colors cursor-pointer"
                   >
-                    <Crosshair className="w-3.5 h-3.5 text-[#0B4FFF] dark:text-[#4C82FF]" />
+                    <Crosshair className="w-3.5 h-3.5 text-[#0D5466] dark:text-[#BC832A]" />
                     <span>{t.recenterBtn}</span>
                   </button>
                 )}
@@ -387,7 +387,7 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                   href={resolvedPlace?.googleMapsURI || FALLBACK_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B4FFF]/10 dark:bg-[#0B4FFF]/20 hover:bg-[#0B4FFF]/20 text-[#0B4FFF] dark:text-[#6091FF] text-[12px] font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0D5466]/10 dark:bg-[#0D5466]/20 hover:bg-[#0D5466]/20 text-[#0D5466] dark:text-[#BC832A] text-[12px] font-bold transition-colors"
                 >
                   <span>{t.openGmaps}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -397,14 +397,14 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
           </div>
 
           {/* Right: Structured Address, Opening Hours, Access Routes & Direct Actions */}
-          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div className="space-y-5">
               {/* Full Address Block */}
               <div>
-                <p className="text-[12px] font-bold uppercase tracking-wider text-[#FF5500]">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[#8F6018] dark:text-[#BC832A]">
                   {t.addressLabel}
                 </p>
-                <p className="mt-1.5 text-[18px] sm:text-[19px] font-extrabold text-[#1A2B4C] dark:text-white leading-snug">
+                <p className="mt-1.5 text-[18px] sm:text-[19px] font-extrabold text-[#0D5466] dark:text-white leading-snug">
                   {t.fullAddress}
                 </p>
               </div>
@@ -412,9 +412,9 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
               {/* Detail Grid */}
               <div className="space-y-3.5 pt-4 border-t border-slate-100 dark:border-slate-800 text-[14px]">
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4.5 h-4.5 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0 mt-0.5" />
+                  <Clock className="w-4.5 h-4.5 text-[#0D5466] dark:text-[#BC832A] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[#1A2B4C] dark:text-white">
+                    <p className="font-semibold text-[#0D5466] dark:text-white">
                       {t.hoursLabel}
                     </p>
                     <p className="text-[#475569] dark:text-slate-300 text-[13px]">
@@ -424,9 +424,9 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <CarFront className="w-4.5 h-4.5 text-[#FF5500] shrink-0 mt-0.5" />
+                  <CarFront className="w-4.5 h-4.5 text-[#8F6018] dark:text-[#BC832A] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[#1A2B4C] dark:text-white">
+                    <p className="font-semibold text-[#0D5466] dark:text-white">
                       {t.serviceLabel}
                     </p>
                     <p className="text-[#475569] dark:text-slate-300 text-[13px]">
@@ -436,29 +436,29 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="w-4.5 h-4.5 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0 mt-0.5" />
+                  <Phone className="w-4.5 h-4.5 text-[#0D5466] dark:text-[#BC832A] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-[#1A2B4C] dark:text-white">
+                    <p className="font-semibold text-[#0D5466] dark:text-white">
                       {t.contactLabel}
                     </p>
                     <p className="text-[#475569] dark:text-slate-300 text-[13px] tabular-nums">
-                      +62 812-9000-4545 · gusmun25@gmail.com
+                      +62 889-5096-923 · gusmun25@gmail.com
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* Access Landmark Estimates */}
-              <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0D1526] border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
-                <div className="flex items-center gap-2 text-[13px] font-bold text-[#1A2B4C] dark:text-white">
-                  <Navigation className="w-4 h-4 text-[#0B4FFF] dark:text-[#4C82FF]" />
+              <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#082128] border border-slate-200/80 dark:border-slate-800 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-[13px] font-bold text-[#0D5466] dark:text-white">
+                  <Navigation className="w-4 h-4 text-[#0D5466] dark:text-[#BC832A]" />
                   <span>{t.routeTitle}</span>
                 </div>
                 <ul className="space-y-1.5 text-[13px] text-[#475569] dark:text-slate-300">
                   {t.routes.map((route) => (
                     <li key={route.from} className="flex items-center justify-between gap-2">
                       <span>{route.from}</span>
-                      <span className="font-semibold text-[#1A2B4C] dark:text-slate-100 tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-[#0D5466] dark:text-slate-100 tabular-nums whitespace-nowrap">
                         {route.time}
                       </span>
                     </li>
@@ -472,7 +472,7 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
               <button
                 type="button"
                 onClick={() => onOpenWhatsApp(t.sharelocPrefill)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[13px] font-bold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0D5466] hover:bg-[#093E4B] text-white text-[13px] font-bold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#86EFAC] shrink-0" />
                 <span>{t.sharelocCta}</span>
@@ -481,7 +481,7 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
               <button
                 type="button"
                 onClick={handleCopyAddress}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#F8FAFC] dark:bg-[#1B2B4B] hover:bg-slate-200/70 dark:hover:bg-[#243860] border border-slate-200 dark:border-slate-700 text-[#1A2B4C] dark:text-white text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#F8FAFC] dark:bg-[#14424E] hover:bg-slate-200/70 dark:hover:bg-[#195261] border border-slate-200 dark:border-slate-700 text-[#0D5466] dark:text-white text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -490,7 +490,7 @@ export function LocationSection({ lang, onOpenWhatsApp }: LocationSectionProps) 
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-[#FF5500] shrink-0" />
+                    <Copy className="w-4 h-4 text-[#8F6018] dark:text-[#BC832A] shrink-0" />
                     <span>{t.copyAddress}</span>
                   </>
                 )}

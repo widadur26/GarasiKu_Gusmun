@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { MapPin, Clock, Phone, Mail, CheckCircle2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { MapPin, Clock, Phone, Mail, CheckCircle2, X, Megaphone } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { Navbar, NavSectionKey } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -15,9 +14,12 @@ import {
 } from './components/ModalsAndFloatingWA';
 import {
   BookingModal,
-  MyBookingsModal,
   SubmitTestimonialModal,
 } from './components/BookingAndAuthModals';
+import { StandaloneDashboard } from './components/dashboard/StandaloneDashboard';
+import { DashboardLoginScreen } from './components/dashboard/DashboardLoginScreen';
+import { AppDownloadPage } from './components/AppDownloadPage';
+import { DashUserAccount, INITIAL_DASH_USERS } from './data/dashboardMockData';
 import {
   FacebookIcon,
   GarasiKuMark,
@@ -25,16 +27,17 @@ import {
   WhatsAppIcon,
 } from './components/Icons';
 import { COPY, Lang } from './data/translations';
+import { OWNER_WA_DISPLAY } from './data/ownerContact';
 import { VEHICLE_UNITS, VehicleUnit } from './data/vehicles';
 import {
+  DEFAULT_SITE_CONFIG,
+  SiteConfigRecord,
   TestimonialRecord,
-  VehicleBookingRecord,
-  auth,
-  fetchMyBookings,
+  VehicleListingRecord,
   fetchPublicTestimonials,
-  signInWithGoogle,
-  signOutUser,
-  upsertUserProfile,
+  fetchPublishedVehicles,
+  fetchSiteConfig,
+  mapListingToVehicleUnit,
 } from './firebase';
 
 export default function App() {
@@ -44,19 +47,35 @@ export default function App() {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('all');
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
 
-  // Firebase Auth & Firestore state
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState<boolean>(false);
-  const [authLoading, setAuthLoading] = useState<boolean>(false);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
-  const [myBookings, setMyBookings] = useState<VehicleBookingRecord[]>([]);
-  const [bookingsLoading, setBookingsLoading] = useState<boolean>(false);
+  // Public catalog, testimonials, and showroom config
   const [communityTestimonials, setCommunityTestimonials] = useState<TestimonialRecord[]>([]);
+  const [dbVehicles, setDbVehicles] = useState<VehicleListingRecord[]>([]);
+  const [siteConfig, setSiteConfig] = useState<SiteConfigRecord>(DEFAULT_SITE_CONFIG);
+  const [bannerDismissed, setBannerDismissed] = useState<boolean>(false);
+
+  // Dashboard /masuk routing & local RBAC accounts
+  const [dashUsers, setDashUsers] = useState<DashUserAccount[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('gusmun_dash_users_v1');
+      if (saved) return JSON.parse(saved) as DashUserAccount[];
+    } catch {
+      // ignore storage errors
+    }
+    return INITIAL_DASH_USERS;
+  });
+  const [dashSessionUser, setDashSessionUser] = useState<DashUserAccount | null>(null);
+  const [routeMode, setRouteMode] = useState<'public' | 'masuk' | 'dashboard' | 'unduh'>(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.replace(/\/+$/, '');
+      if (path === '/masuk') return 'masuk';
+      if (path === '/unduh' || path === '/download') return 'unduh';
+    }
+    return 'public';
+  });
 
   // Modals & prefilled state
   const [detailUnit, setDetailUnit] = useState<VehicleUnit | null>(null);
   const [bookingUnit, setBookingUnit] = useState<VehicleUnit | null>(null);
-  const [myBookingsOpen, setMyBookingsOpen] = useState<boolean>(false);
   const [testimonialModalOpen, setTestimonialModalOpen] = useState<boolean>(false);
   const [creditPrefillUnit, setCreditPrefillUnit] = useState<VehicleUnit | null>(null);
   const [sellModalOpen, setSellModalOpen] = useState(false);
@@ -69,21 +88,41 @@ export default function App() {
     root.classList.toggle('dark', darkMode);
   }, [darkMode]);
 
-  // Subscribe to Firebase Auth session
+  // Persist local dashboard accounts
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
-      if (currentUser) {
-        void upsertUserProfile(currentUser).catch((err) => {
-          console.error('Failed to sync user profile:', err);
-        });
-      }
-    });
-    return () => unsubscribe();
-  }, []);
+    try {
+      window.localStorage.setItem('gusmun_dash_users_v1', JSON.stringify(dashUsers));
+    } catch {
+      // ignore storage errors
+    }
+  }, [dashUsers]);
 
-  // Load public buyer testimonials once on startup
+  // Listen to browser back/forward navigation for /masuk and hidden /unduh
+  useEffect(() => {
+    const syncRoute = () => {
+      const path = window.location.pathname.replace(/\/+$/, '');
+      if (path === '/masuk') {
+        setRouteMode((prev) => (prev === 'dashboard' && dashSessionUser ? 'dashboard' : 'masuk'));
+      } else if (path === '/unduh' || path === '/download') {
+        setRouteMode('unduh');
+      } else {
+        setRouteMode('public');
+      }
+    };
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, [dashSessionUser]);
+
+  const navigateRoute = (next: 'public' | 'masuk' | 'dashboard' | 'unduh') => {
+    setRouteMode(next);
+    const targetPath = next === 'public' ? '/' : next === 'unduh' ? '/unduh' : '/masuk';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Load public catalog, testimonials, and global site settings once on startup
   useEffect(() => {
     let active = true;
     fetchPublicTestimonials()
@@ -93,34 +132,23 @@ export default function App() {
       .catch((err) => {
         console.error('Could not load testimonials:', err);
       });
+
+    fetchPublishedVehicles()
+      .then((rows) => {
+        if (active && rows.length > 0) setDbVehicles(rows);
+      })
+      .catch(() => {});
+
+    fetchSiteConfig()
+      .then((cfg) => {
+        if (active && cfg) setSiteConfig(cfg);
+      })
+      .catch(() => {});
+
     return () => {
       active = false;
     };
   }, []);
-
-  // Load current user's vehicle reservations strictly after authReady
-  useEffect(() => {
-    if (!authReady || !user) {
-      setMyBookings([]);
-      setBookingsLoading(false);
-      return;
-    }
-    let active = true;
-    setBookingsLoading(true);
-    fetchMyBookings(user.uid)
-      .then((rows) => {
-        if (active) setMyBookings(rows);
-      })
-      .catch((err) => {
-        console.error('Could not load user bookings:', err);
-      })
-      .finally(() => {
-        if (active) setBookingsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [authReady, user]);
 
   // Listen for Google Maps Platform quota events at root level
   useEffect(() => {
@@ -130,6 +158,19 @@ export default function App() {
       window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     };
   }, []);
+
+  const activeUnits = useMemo<VehicleUnit[]>(() => {
+    const publishedFromDb = dbVehicles.filter((v) => v.isPublished);
+    if (publishedFromDb.length > 0) {
+      return publishedFromDb.map(mapListingToVehicleUnit);
+    }
+    return VEHICLE_UNITS;
+  }, [dbVehicles]);
+
+  const featuredUnits = useMemo<VehicleUnit[]>(() => {
+    const heroOnes = activeUnits.filter((u) => u.featuredInHero);
+    return heroOnes.length > 0 ? heroOnes : activeUnits;
+  }, [activeUnits]);
 
   const scrollToSection = (elementId: string) => {
     const el = document.getElementById(elementId);
@@ -172,56 +213,76 @@ export default function App() {
     setWaOpen(true);
   };
 
-  const handleLogin = async () => {
-    setAuthNotice(null);
-    setAuthLoading(true);
-    try {
-      await signInWithGoogle();
-    } catch (err: unknown) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: string }).code)
-          : '';
-      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-        setAuthNotice(
-          lang === 'ID'
-            ? 'Login Google dibatalkan atau popup diblokir browser. Izinkan popup lalu coba lagi.'
-            : 'Google sign-in was blocked or cancelled. Please allow popups and try again.',
-        );
-      }
-    } finally {
-      setAuthLoading(false);
-    }
-  };
+  // /masuk login screen with 3-second logo animation
+  if (routeMode === 'masuk') {
+    return (
+      <DashboardLoginScreen
+        accounts={dashUsers}
+        onLoginSuccess={(acc) => {
+          setDashSessionUser(acc);
+          navigateRoute('dashboard');
+        }}
+        onBackToSite={() => navigateRoute('public')}
+      />
+    );
+  }
 
-  const handleLogout = async () => {
-    setAuthLoading(true);
-    try {
-      await signOutUser();
-      setMyBookings([]);
-      setMyBookingsOpen(false);
-    } catch (err) {
-      console.error('Logout error:', err);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
+  // Dashboard (accessible only after authenticating via /masuk)
+  if (routeMode === 'dashboard' && dashSessionUser) {
+    return (
+      <StandaloneDashboard
+        currentUser={dashSessionUser}
+        users={dashUsers}
+        onUsersChange={setDashUsers}
+        onCurrentUserChange={setDashSessionUser}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((prev) => !prev)}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'ID' ? 'EN' : 'ID'))}
+        onLogout={() => {
+          setDashSessionUser(null);
+          navigateRoute('masuk');
+        }}
+        onBackToSite={() => navigateRoute('public')}
+      />
+    );
+  }
 
-  const featuredUnits = VEHICLE_UNITS;
-  const activeBookingCount = myBookings.filter((b) => b.status !== 'dibatalkan').length;
+  // Hidden app download / install page (accessible only directly via /unduh or /download)
+  if (routeMode === 'unduh') {
+    return <AppDownloadPage onBackToSite={() => navigateRoute('public')} />;
+  }
+
   const footerCopy = COPY[lang].footer;
   const navCopy = COPY[lang].nav;
   const utilityCopy = COPY[lang].utility;
 
+  const livePhone =
+    siteConfig.whatsappNumber && siteConfig.whatsappNumber !== '+62 812-9000-4545'
+      ? siteConfig.whatsappNumber
+      : OWNER_WA_DISPLAY;
+  const liveEmail = siteConfig.showroomEmail || utilityCopy.email;
+  const liveAddress =
+    lang === 'ID' && siteConfig.showroomAddress
+      ? siteConfig.showroomAddress
+      : footerCopy.addressValue;
+  const liveHours =
+    lang === 'ID' && siteConfig.openHours ? siteConfig.openHours : footerCopy.hoursValue;
+
+  const normalizedSiteConfig: SiteConfigRecord = {
+    ...siteConfig,
+    whatsappNumber: livePhone,
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0B1220] text-[#1A2B4C] dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#06181D] text-[#0D5466] dark:text-slate-100 transition-colors">
       {/* Compact Sticky Google Maps Quota Notice (rendered only if quota is reached) */}
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              href="https://developers.google.com/maps/documentation/javascript/error-messages#over-query-limit"
               target="_blank"
               rel="noopener noreferrer"
               className="underline font-semibold text-amber-950 hover:text-amber-800"
@@ -233,51 +294,49 @@ export default function App() {
         </div>
       )}
 
-      {/* Dismissible Auth Notice */}
-      {authNotice && (
-        <div className="bg-red-50 dark:bg-red-950/70 border-b border-red-200 dark:border-red-900 text-red-800 dark:text-red-200 px-4 py-2 text-xs sm:text-sm flex items-center justify-center gap-3">
-          <span>{authNotice}</span>
-          <button
-            type="button"
-            onClick={() => setAuthNotice(null)}
-            aria-label="Tutup pemberitahuan"
-            className="p-0.5 rounded hover:bg-red-100 dark:hover:bg-red-900/60 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      {/* Optional Live Promo / Announcement Banner Controlled via Admin Dashboard */}
+      {siteConfig.announcementActive &&
+        siteConfig.announcementBanner.trim().length > 0 &&
+        !bannerDismissed && (
+          <div className="bg-gradient-to-r from-[#BC832A] via-[#125E70] to-[#0D5466] text-white px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold flex items-center justify-center gap-2.5">
+            <Megaphone className="w-4 h-4 shrink-0" />
+            <span className="text-center">{siteConfig.announcementBanner}</span>
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              aria-label="Tutup banner promo"
+              className="p-0.5 rounded hover:bg-white/15 shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
       {/* 1. Top Utility Bar */}
       <TopBar
         lang={lang}
+        siteConfig={normalizedSiteConfig}
         onToggleLang={() => setLang((prev) => (prev === 'ID' ? 'EN' : 'ID'))}
         darkMode={darkMode}
         onToggleDark={() => setDarkMode((prev) => !prev)}
         onOpenWhatsApp={handleOpenWhatsApp}
       />
 
-      {/* 2. Sticky Main Navbar */}
+      {/* 2. Sticky Main Navbar (clean public site — no account login or Admin/Dashboard buttons) */}
       <Navbar
         lang={lang}
         activeNav={activeNav}
-        user={user}
-        authLoading={authLoading}
-        activeBookingCount={activeBookingCount}
         onNavigate={handleNavigate}
         onOpenSellModal={() => setSellModalOpen(true)}
-        onLogin={handleLogin}
-        onLogout={handleLogout}
-        onOpenMyBookings={() => setMyBookingsOpen(true)}
-        onOpenTestimonialModal={() => setTestimonialModalOpen(true)}
       />
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* 3. Hero Section with Stacked Blue & Orange Waves + Featured Slider */}
+        {/* 3. Hero Section with Elegant Sculpted Blue & Orange Accents + Featured Slider */}
         <HeroSection
           lang={lang}
           featuredUnits={featuredUnits}
+          siteConfig={normalizedSiteConfig}
           onExploreCatalog={() => {
             setCatalogFilter('all');
             setActiveNav('mobil');
@@ -289,7 +348,7 @@ export default function App() {
         {/* 4. Next Section: "Mau Cari Kendaraan Apa Hari Ini?" + Sliding Interactive Catalog */}
         <CatalogSection
           lang={lang}
-          units={VEHICLE_UNITS}
+          units={activeUnits}
           filter={catalogFilter}
           onChangeFilter={(f) => {
             setCatalogFilter(f);
@@ -303,7 +362,7 @@ export default function App() {
         {/* 5. Transparent Credit Simulator */}
         <CreditSimulatorSection
           lang={lang}
-          units={VEHICLE_UNITS}
+          units={activeUnits}
           prefillUnit={creditPrefillUnit}
           onApplyCredit={(summary) => handleOpenWhatsApp(summary)}
         />
@@ -311,23 +370,24 @@ export default function App() {
         {/* 6. Trust Proof & Sliding Buyer Testimonials (Tentang) */}
         <AboutSection
           lang={lang}
-          user={user}
+          siteConfig={normalizedSiteConfig}
           communityTestimonials={communityTestimonials}
           onOpenTestimonialModal={() => setTestimonialModalOpen(true)}
-          onTestimonialDeleted={(deletedId) =>
-            setCommunityTestimonials((prev) => prev.filter((item) => item.id !== deletedId))
-          }
         />
 
-        {/* 7. Interactive Google Maps Showroom Location Section (Right after Tentang) */}
+        {/* 7. Interactive Google Maps Showroom Location Section */}
         <LocationSection lang={lang} onOpenWhatsApp={handleOpenWhatsApp} />
 
-        {/* 8. Contact Showroom Form */}
-        <ContactSection lang={lang} onOpenWhatsApp={handleOpenWhatsApp} />
+        {/* 8. Contact Showroom Form (Direct Email + Phone -> Owner WA) */}
+        <ContactSection
+          lang={lang}
+          siteConfig={normalizedSiteConfig}
+          onOpenWhatsApp={handleOpenWhatsApp}
+        />
       </main>
 
       {/* Rich 4-Column Showroom Footer */}
-      <footer className="bg-[#1A2B4C] dark:bg-[#080E1B] text-white/85 border-t border-white/10">
+      <footer className="bg-[#0D5466] dark:bg-[#061A20] text-white/85 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Column 1: Brand Profile & Coverage */}
           <div className="lg:col-span-4 space-y-4">
@@ -337,7 +397,7 @@ export default function App() {
                 <span className="text-[22px] font-extrabold tracking-tight text-white leading-none">
                   Gusmun
                 </span>
-                <span className="mt-0.5 text-[9.5px] font-bold tracking-[0.05em] text-[#FF7A33] uppercase whitespace-nowrap leading-tight">
+                <span className="mt-0.5 text-[9.5px] font-bold tracking-[0.05em] text-[#BC832A] uppercase whitespace-nowrap leading-tight">
                   JUAL MOBIL &amp; MOTOR SECOND
                 </span>
               </div>
@@ -361,7 +421,7 @@ export default function App() {
                 }}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 text-[12.5px] font-semibold text-white transition-colors"
               >
-                <FacebookIcon className="w-3.5 h-3.5 text-[#60A5FA]" />
+                <FacebookIcon className="w-3.5 h-3.5 text-[#BC832A]" />
                 <span>Facebook</span>
               </a>
               <a
@@ -372,7 +432,7 @@ export default function App() {
                 }}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 text-[12.5px] font-semibold text-white transition-colors"
               >
-                <TikTokIcon className="w-3.5 h-3.5 text-[#FF8C52]" />
+                <TikTokIcon className="w-3.5 h-3.5 text-[#BC832A]" />
                 <span>TikTok</span>
               </a>
               <button
@@ -450,7 +510,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSellModalOpen(true)}
-                  className="font-semibold text-[#FF8C52] hover:text-[#FFA372] transition-colors cursor-pointer"
+                  className="font-semibold text-[#BC832A] hover:text-[#E2B25D] transition-colors cursor-pointer"
                 >
                   {navCopy.sellCta}
                 </button>
@@ -466,7 +526,7 @@ export default function App() {
             <ul className="space-y-2.5 text-[13.5px] text-white/75">
               {footerCopy.services.map((service) => (
                 <li key={service} className="flex items-start gap-2.5 leading-snug">
-                  <CheckCircle2 className="w-4 h-4 text-[#FF7A33] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#BC832A] shrink-0 mt-0.5" />
                   <span>{service}</span>
                 </li>
               ))}
@@ -480,22 +540,22 @@ export default function App() {
             </h3>
             <div className="space-y-3.5 text-[13.5px] text-white/75">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#FF7A33] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#BC832A] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white text-[13px]">
                     {footerCopy.addressLabel}
                   </p>
-                  <p className="mt-0.5 leading-relaxed">{footerCopy.addressValue}</p>
+                  <p className="mt-0.5 leading-relaxed">{liveAddress}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-[#BC832A] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-white text-[13px]">
                     {footerCopy.hoursLabel}
                   </p>
-                  <p className="mt-0.5 leading-relaxed">{footerCopy.hoursValue}</p>
+                  <p className="mt-0.5 leading-relaxed">{liveHours}</p>
                 </div>
               </div>
 
@@ -510,14 +570,14 @@ export default function App() {
                     onClick={() => handleOpenWhatsApp()}
                     className="mt-0.5 block hover:text-white transition-colors tabular-nums cursor-pointer"
                   >
-                    {utilityCopy.phone}
+                    {livePhone}
                   </button>
                   <a
-                    href={`mailto:${utilityCopy.email}`}
+                    href={`mailto:${liveEmail}`}
                     className="mt-0.5 inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-white/60" />
-                    <span>{utilityCopy.email}</span>
+                    <span>{liveEmail}</span>
                   </a>
                 </div>
               </div>
@@ -525,7 +585,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bottom Copyright & Legal Bar (padded on right so Floating WA button never overlaps text) */}
+        {/* Bottom Copyright & Legal Bar */}
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pr-16 sm:pr-20 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] text-white/65">
             <span>
@@ -535,7 +595,7 @@ export default function App() {
             <span>
               {footerCopy.mapsNotice}{' '}
               <a
-                href="https://cloud.google.com/maps-platform/terms?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                href="https://cloud.google.com/maps-platform/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-white transition-colors"
@@ -560,37 +620,13 @@ export default function App() {
       <BookingModal
         lang={lang}
         unit={bookingUnit}
-        user={user}
-        authLoading={authLoading}
-        onLogin={handleLogin}
         onClose={() => setBookingUnit(null)}
-        onBookingCreated={(created) => setMyBookings((prev) => [created, ...prev])}
-        onOpenMyBookings={() => setMyBookingsOpen(true)}
-        onConsultWA={handleOpenWhatsApp}
-      />
-
-      <MyBookingsModal
-        lang={lang}
-        open={myBookingsOpen}
-        bookings={myBookings}
-        loading={bookingsLoading}
-        onClose={() => setMyBookingsOpen(false)}
-        onBookingCancelled={(cancelledId) =>
-          setMyBookings((prev) =>
-            prev.map((item) =>
-              item.id === cancelledId ? { ...item, status: 'dibatalkan' } : item,
-            ),
-          )
-        }
-        onConsultWA={handleOpenWhatsApp}
       />
 
       <SubmitTestimonialModal
         lang={lang}
         open={testimonialModalOpen}
-        user={user}
-        authLoading={authLoading}
-        onLogin={handleLogin}
+        units={activeUnits}
         onClose={() => setTestimonialModalOpen(false)}
         onTestimonialCreated={(created) =>
           setCommunityTestimonials((prev) => [created, ...prev])
@@ -607,6 +643,7 @@ export default function App() {
         lang={lang}
         open={waOpen}
         initialMessage={waInitialMsg}
+        phoneNumber={livePhone}
         onOpen={() => setWaOpen(true)}
         onClose={() => setWaOpen(false)}
       />

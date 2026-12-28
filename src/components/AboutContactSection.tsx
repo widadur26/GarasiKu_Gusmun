@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
 import {
   MapPin,
   Clock,
@@ -11,21 +10,31 @@ import {
   ChevronRight,
   Star,
   MessageSquarePlus,
-  Trash2,
+  AlertCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { COPY, Lang } from '../data/translations';
-import { TestimonialRecord, deleteMyTestimonial } from '../firebase';
+import {
+  OWNER_WA_DISPLAY,
+  OWNER_WA_LOCAL,
+  buildOwnerWhatsAppUrl,
+  isValidEmail,
+  isValidPhone,
+} from '../data/ownerContact';
+import { SiteConfigRecord, TestimonialRecord } from '../firebase';
+import { WhatsAppIcon } from './Icons';
+import { ScrollReveal } from './ScrollReveal';
 
 interface AboutSectionProps {
   lang: Lang;
-  user: User | null;
+  siteConfig?: SiteConfigRecord | null;
   communityTestimonials: TestimonialRecord[];
   onOpenTestimonialModal: () => void;
-  onTestimonialDeleted: (id: string) => void;
 }
 
 interface ContactSectionProps {
   lang: Lang;
+  siteConfig?: SiteConfigRecord | null;
   onOpenWhatsApp: (topic?: string) => void;
 }
 
@@ -191,18 +200,21 @@ function useTestimonialsPerSlide(): number {
 
 export function AboutSection({
   lang,
-  user,
+  siteConfig,
   communityTestimonials,
   onOpenTestimonialModal,
-  onTestimonialDeleted,
 }: AboutSectionProps) {
   const t = COPY[lang].about;
+  const displayStats = t.stats.map((stat, idx) =>
+    idx === 0 && siteConfig?.unitsSoldStat
+      ? { ...stat, value: siteConfig.unitsSoldStat }
+      : stat,
+  );
 
   // Sliding testimonials carousel state
   const perSlide = useTestimonialsPerSlide();
   const [testiSlide, setTestiSlide] = useState(0);
   const [testiPaused, setTestiPaused] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const allTestimonials = useMemo<DisplayTestimonial[]>(() => {
     const userSubmitted: DisplayTestimonial[] = communityTestimonials.map((item) => ({
@@ -246,45 +258,35 @@ export function AboutSection({
     return () => window.clearInterval(timer);
   }, [testiPaused, totalTestiSlides]);
 
-  const handleDeleteReview = async (id: string) => {
-    setDeletingId(id);
-    try {
-      await deleteMyTestimonial(id);
-      onTestimonialDeleted(id);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
   return (
     <section
       id="tentang"
-      className="py-16 sm:py-20 bg-white dark:bg-[#0B1220] transition-colors"
+      className="py-16 sm:py-20 bg-white dark:bg-[#06181D] transition-colors"
     >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <h2 className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-[#1A2B4C] dark:text-white leading-tight text-balance">
+          <ScrollReveal className="max-w-2xl mb-10">
+            <h2 className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-[#0D5466] dark:text-white leading-tight text-balance">
               {t.heading}
             </h2>
             <p className="mt-3 text-[15px] sm:text-[16px] text-[#475569] dark:text-slate-300 leading-relaxed">
               {t.subheading}
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* 4-Column Quantitative Proof Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-14">
-            {t.stats.map((stat, idx) => (
-              <div
+            {displayStats.map((stat, idx) => (
+              <ScrollReveal
                 key={stat.label}
-                className="rounded-2xl bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6"
+                delay={idx * 0.06}
+                yOffset={18}
+                className="rounded-2xl bg-[#F6F9F9] dark:bg-[#0B2A33] border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6"
               >
                 <p
                   className={`text-[26px] sm:text-[32px] font-extrabold tracking-tight tabular-nums ${
                     idx % 2 === 0
-                      ? 'text-[#0B4FFF] dark:text-[#4C82FF]'
-                      : 'text-[#FF5500]'
+                      ? 'text-[#0D5466] dark:text-[#BC832A]'
+                      : 'text-[#8F6018] dark:text-[#BC832A]'
                   }`}
                 >
                   {stat.value}
@@ -292,15 +294,15 @@ export function AboutSection({
                 <p className="mt-1.5 text-[13px] sm:text-[14px] font-medium text-[#475569] dark:text-slate-300">
                   {stat.label}
                 </p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
 
           {/* Sliding Buyer Testimonials Carousel + Submit Testimonial CTA */}
           <div>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-[22px] sm:text-[24px] font-extrabold text-[#1A2B4C] dark:text-white">
+              <ScrollReveal>
+                <h3 className="text-[22px] sm:text-[24px] font-extrabold text-[#0D5466] dark:text-white">
                   {t.testimonialsTitle}
                 </h3>
                 <p className="mt-1 text-[13.5px] text-[#64748B] dark:text-slate-400">
@@ -308,13 +310,13 @@ export function AboutSection({
                     ? `${allTestimonials.length} ulasan pembeli — geser otomatis atau klik panah untuk membaca cerita lainnya.`
                     : `${allTestimonials.length} verified buyer stories — slides smoothly so it stays clean and readable.`}
                 </p>
-              </div>
+              </ScrollReveal>
 
               <div className="flex items-center gap-2.5 self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={onOpenTestimonialModal}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FF5500] hover:bg-[#E04B00] text-white text-[13px] font-semibold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#BC832A] hover:bg-[#A36F1F] text-white text-[13px] font-semibold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <MessageSquarePlus className="w-4 h-4 shrink-0" />
                   <span>{lang === 'ID' ? 'Kirim Testimoni' : 'Write Review'}</span>
@@ -326,7 +328,7 @@ export function AboutSection({
                     setTestiSlide((prev) => (prev - 1 + totalTestiSlides) % totalTestiSlides)
                   }
                   aria-label="Testimoni sebelumnya"
-                  className="w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 hover:border-[#0B4FFF] text-[#1A2B4C] dark:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 hover:border-[#0D5466] text-[#0D5466] dark:text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -334,7 +336,7 @@ export function AboutSection({
                   type="button"
                   onClick={() => setTestiSlide((prev) => (prev + 1) % totalTestiSlides)}
                   aria-label="Testimoni berikutnya"
-                  className="w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#131F36] border border-slate-200 dark:border-slate-700 hover:border-[#0B4FFF] text-[#1A2B4C] dark:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-[#F8FAFC] dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 hover:border-[#0D5466] text-[#0D5466] dark:text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -356,14 +358,10 @@ export function AboutSection({
                     key={idx}
                     className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 gap-6 px-0.5 py-1"
                   >
-                    {pair.map((item) => {
-                      const canDelete = Boolean(
-                        item.isCommunity && user && item.userId === user.uid,
-                      );
-                      return (
+                    {pair.map((item) => (
                         <blockquote
                           key={item.id}
-                          className="rounded-2xl bg-[#F8FAFC] dark:bg-[#111B2E] border border-slate-200/80 dark:border-slate-800 p-6 flex flex-col justify-between"
+                          className="rounded-2xl bg-[#F8FAFC] dark:bg-[#0B2A33] border border-slate-200/80 dark:border-slate-800 p-6 flex flex-col justify-between"
                         >
                           <div className="space-y-3">
                             {/* Star Rating Row */}
@@ -377,25 +375,12 @@ export function AboutSection({
                                     key={sIdx}
                                     className={`w-4 h-4 ${
                                       sIdx < item.rating
-                                        ? 'fill-[#FF5500] text-[#FF5500]'
+                                        ? 'fill-[#BC832A] text-[#8F6018] dark:text-[#BC832A]'
                                         : 'text-slate-300 dark:text-slate-700'
                                     }`}
                                   />
                                 ))}
                               </div>
-
-                              {canDelete && (
-                                <button
-                                  type="button"
-                                  disabled={deletingId === item.id}
-                                  onClick={() => void handleDeleteReview(item.id)}
-                                  aria-label="Hapus testimoni saya"
-                                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-red-500 hover:text-red-600 cursor-pointer disabled:opacity-50"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  <span>{lang === 'ID' ? 'Hapus' : 'Delete'}</span>
-                                </button>
-                              )}
                             </div>
 
                             <p className="text-[14.5px] sm:text-[15px] leading-relaxed text-[#334155] dark:text-slate-200">
@@ -405,7 +390,7 @@ export function AboutSection({
 
                           <footer className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3">
                             <div>
-                              <p className="text-[14px] font-bold text-[#1A2B4C] dark:text-white">
+                              <p className="text-[14px] font-bold text-[#0D5466] dark:text-white">
                                 {item.name}
                               </p>
                               <p className="text-[12px] text-[#64748B] dark:text-slate-400">
@@ -413,14 +398,13 @@ export function AboutSection({
                               </p>
                             </div>
                             {item.isCommunity && (
-                              <span className="text-[11px] font-semibold text-[#0B4FFF] dark:text-[#6091FF] whitespace-nowrap">
+                              <span className="text-[11px] font-semibold text-[#0D5466] dark:text-[#BC832A] whitespace-nowrap">
                                 {lang === 'ID' ? 'Terverifikasi' : 'Verified'}
                               </span>
                             )}
                           </footer>
                         </blockquote>
-                      );
-                    })}
+                    ))}
                   </div>
                 ))}
               </div>
@@ -445,7 +429,7 @@ export function AboutSection({
                       onClick={() => setTestiSlide(idx)}
                       className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                         active
-                          ? 'w-7 bg-[#0B4FFF]'
+                          ? 'w-7 bg-[#0D5466]'
                           : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
                       }`}
                     />
@@ -459,170 +443,272 @@ export function AboutSection({
   );
 }
 
-export function ContactSection({ lang, onOpenWhatsApp }: ContactSectionProps) {
+export function ContactSection({
+  lang,
+  siteConfig,
+  onOpenWhatsApp,
+}: ContactSectionProps) {
   const t = COPY[lang].about;
   const u = COPY[lang].utility;
 
+  const address = lang === 'ID' && siteConfig?.showroomAddress ? siteConfig.showroomAddress : t.address;
+  const openHours = lang === 'ID' && siteConfig?.openHours ? siteConfig.openHours : t.openHours;
+  const phoneDisplay =
+    siteConfig?.whatsappNumber && siteConfig.whatsappNumber !== '+62 812-9000-4545'
+      ? siteConfig.whatsappNumber
+      : OWNER_WA_DISPLAY;
+  const emailDisplay = siteConfig?.showroomEmail || u.email;
+
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedWaUrl, setSubmittedWaUrl] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || phone.replace(/\D/g, '').length < 9) {
+    if (name.trim().length < 2) {
       setError(
         lang === 'ID'
-          ? 'Mohon lengkapi nama dan nomor WhatsApp aktif Anda.'
-          : 'Please enter your full name and a valid WhatsApp number.',
+          ? 'Mohon isi nama lengkap Anda (minimal 2 karakter).'
+          : 'Please enter your full name (min. 2 characters).',
+      );
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError(
+        lang === 'ID'
+          ? 'Masukkan alamat email aktif yang valid (contoh: nama@email.com).'
+          : 'Please enter a valid email address.',
+      );
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setError(
+        lang === 'ID'
+          ? 'Masukkan nomor HP / WhatsApp aktif yang valid (9–15 digit).'
+          : 'Please enter a valid active WhatsApp number (9–15 digits).',
+      );
+      return;
+    }
+    if (message.trim().length < 3) {
+      setError(
+        lang === 'ID'
+          ? 'Mohon tulis pertanyaan atau pesan Anda minimal 3 karakter.'
+          : 'Please write a short message (at least 3 characters).',
       );
       return;
     }
     setError('');
-    setSubmitted(true);
-    setName('');
-    setPhone('');
-    setMessage('');
+    const waText = [
+      `Halo Owner Gusmun Showroom Cilacap,`,
+      `Saya mengirim pertanyaan melalui website:`,
+      ``,
+      `• Nama: ${name.trim()}`,
+      `• Email: ${email.trim()}`,
+      `• No. HP/WA: ${phone.trim()}`,
+      `• Pesan: ${message.trim()}`,
+    ].join('\n');
+    setSubmittedWaUrl(buildOwnerWhatsAppUrl(waText));
   };
 
   return (
     <section
       id="kontak"
-      className="py-16 sm:py-20 bg-white dark:bg-[#0B1220] border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
+      className="py-16 sm:py-20 bg-white dark:bg-[#06181D] border-t border-slate-200/70 dark:border-slate-800/80 transition-colors"
     >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Showroom Info */}
-            <div className="lg:col-span-5 space-y-6">
-              <div>
-                <h2 className="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#1A2B4C] dark:text-white leading-tight text-balance">
-                  {t.contactTitle}
-                </h2>
-                <p className="mt-3 text-[15px] text-[#475569] dark:text-slate-300 leading-relaxed">
-                  {t.contactDesc}
-                </p>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Showroom Info */}
+          <div className="lg:col-span-5 space-y-6">
+            <ScrollReveal>
+              <h2 className="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0D5466] dark:text-white leading-tight text-balance">
+                {t.contactTitle}
+              </h2>
+              <p className="mt-3 text-[15px] text-[#475569] dark:text-slate-300 leading-relaxed">
+                {t.contactDesc}
+              </p>
+            </ScrollReveal>
 
-              <div className="space-y-4 text-[14px] text-[#334155] dark:text-slate-300">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-[#FF5500] shrink-0 mt-0.5" />
-                  <span>{t.address}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0 mt-0.5" />
-                  <span>{t.openHours}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="w-5 h-5 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0" />
-                  <button
-                    type="button"
-                    onClick={() => onOpenWhatsApp()}
-                    className="font-semibold text-[#1A2B4C] dark:text-white hover:text-[#0B4FFF] transition-colors tabular-nums cursor-pointer"
-                  >
-                    {u.phone}
-                  </button>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Mail className="w-5 h-5 text-[#0B4FFF] dark:text-[#4C82FF] shrink-0" />
-                  <a
-                    href={`mailto:${u.email}`}
-                    className="hover:text-[#0B4FFF] transition-colors"
-                  >
-                    {u.email}
-                  </a>
-                </div>
+            <div className="space-y-4 text-[14px] text-[#334155] dark:text-slate-300">
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-[#8F6018] dark:text-[#BC832A] shrink-0 mt-0.5" />
+                <span>{address}</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-[#0D5466] dark:text-[#BC832A] shrink-0 mt-0.5" />
+                <span>{openHours}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Phone className="w-5 h-5 text-[#0D5466] dark:text-[#BC832A] shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => onOpenWhatsApp()}
+                  className="font-semibold text-[#0D5466] dark:text-white hover:text-[#0D5466] transition-colors tabular-nums cursor-pointer"
+                >
+                  {phoneDisplay}
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <Mail className="w-5 h-5 text-[#0D5466] dark:text-[#BC832A] shrink-0" />
+                <a
+                  href={`mailto:${emailDisplay}`}
+                  className="hover:text-[#0D5466] transition-colors"
+                >
+                  {emailDisplay}
+                </a>
               </div>
             </div>
+          </div>
 
-            {/* Quick Lead Form */}
-            <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
-              {submitted ? (
-                <div className="py-8 text-center space-y-3">
-                  <CheckCircle2 className="w-12 h-12 text-[#25D366] mx-auto" />
-                  <p className="text-[16px] font-bold text-[#1A2B4C] dark:text-white">
-                    {t.formSuccess}
+          {/* Quick Lead Form — No Account Needed */}
+          <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 p-6 sm:p-8">
+            {submittedWaUrl ? (
+              <div className="py-7 text-center space-y-4">
+                <CheckCircle2 className="w-12 h-12 text-[#25D366] mx-auto" />
+                <div className="space-y-1.5">
+                  <p className="text-[17px] font-bold text-[#0D5466] dark:text-white">
+                    {lang === 'ID' ? 'Pesan Siap Diteruskan ke Owner!' : 'Message Ready for Owner!'}
                   </p>
+                  <p className="text-[13.5px] text-[#475569] dark:text-slate-300 max-w-md mx-auto">
+                    {lang === 'ID'
+                      ? `Klik tombol di bawah untuk langsung terhubung ke WhatsApp Owner Gusmun (${OWNER_WA_LOCAL}).`
+                      : `Click below to connect directly with Gusmun Owner WhatsApp (${OWNER_WA_LOCAL}).`}
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+                  <a
+                    href={submittedWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#1FB858] text-white text-[13.5px] font-bold shadow-md transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>
+                      {lang === 'ID'
+                        ? `Kirim ke WA Owner (${OWNER_WA_LOCAL})`
+                        : `Send to Owner WA (${OWNER_WA_LOCAL})`}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+                  </a>
                   <button
                     type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="mt-2 px-5 py-2 rounded-full bg-[#0B4FFF] text-white text-sm font-semibold hover:bg-[#083ED4] transition-colors cursor-pointer"
+                    onClick={() => {
+                      setSubmittedWaUrl(null);
+                      setMessage('');
+                    }}
+                    className="px-5 py-3 rounded-full border border-slate-200 dark:border-slate-700 text-[#334155] dark:text-slate-200 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     {lang === 'ID' ? 'Kirim Pesan Lain' : 'Send Another Message'}
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-1.5"
-                      >
-                        {t.formName}
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0D1526] border border-slate-200 dark:border-slate-700 text-[14px] text-[#1A2B4C] dark:text-white focus:outline-none focus:border-[#0B4FFF]"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="contact-phone"
-                        className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-1.5"
-                      >
-                        {t.formPhone}
-                      </label>
-                      <input
-                        id="contact-phone"
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="0812xxxxxxxx"
-                        required
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0D1526] border border-slate-200 dark:border-slate-700 text-[14px] text-[#1A2B4C] dark:text-white focus:outline-none focus:border-[#0B4FFF]"
-                      />
-                    </div>
-                  </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-1.5"
+                  >
+                    {t.formName}
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    maxLength={80}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#082128] border border-slate-200 dark:border-slate-700 text-[14px] text-[#0D5466] dark:text-white focus:outline-none focus:border-[#0D5466]"
+                  />
+                </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
-                      htmlFor="contact-message"
-                      className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-1.5"
+                      htmlFor="contact-email"
+                      className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-1.5"
                     >
-                      {t.formMessage}
+                      {lang === 'ID' ? 'Email Aktif Valid' : 'Valid Email Address'}
                     </label>
-                    <textarea
-                      id="contact-message"
-                      rows={3}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0D1526] border border-slate-200 dark:border-slate-700 text-[14px] text-[#1A2B4C] dark:text-white focus:outline-none focus:border-[#0B4FFF] resize-none"
+                    <input
+                      id="contact-email"
+                      type="email"
+                      maxLength={100}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nama@email.com"
+                      required
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#082128] border border-slate-200 dark:border-slate-700 text-[14px] text-[#0D5466] dark:text-white focus:outline-none focus:border-[#0D5466]"
                     />
                   </div>
+                  <div>
+                    <label
+                      htmlFor="contact-phone"
+                      className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-1.5"
+                    >
+                      {lang === 'ID' ? 'No. HP / WhatsApp Valid' : 'Valid Phone / WA'}
+                    </label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      maxLength={20}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="08xxxxxxxxxx"
+                      required
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#082128] border border-slate-200 dark:border-slate-700 text-[14px] text-[#0D5466] dark:text-white focus:outline-none focus:border-[#0D5466]"
+                    />
+                  </div>
+                </div>
 
-                  {error && (
-                    <p className="text-[13px] font-medium text-red-600 dark:text-red-400">
-                      {error}
-                    </p>
-                  )}
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-1.5"
+                  >
+                    {t.formMessage}
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={3}
+                    maxLength={600}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    required
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#082128] border border-slate-200 dark:border-slate-700 text-[14px] text-[#0D5466] dark:text-white focus:outline-none focus:border-[#0D5466] resize-none"
+                  />
+                </div>
 
+                {error && (
+                  <p className="flex items-center gap-1.5 text-[13px] font-medium text-red-600 dark:text-red-400">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{error}</span>
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B4FFF] hover:bg-[#083ED4] text-white text-[14px] font-semibold shadow-sm transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0D5466] hover:bg-[#093E4B] text-white text-[14px] font-semibold shadow-sm transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>{t.formSubmit}</span>
+                    <span>
+                      {lang === 'ID' ? 'Kirim Pesan ke Owner' : 'Send Message to Owner'}
+                    </span>
                   </button>
-                </form>
-              )}
-            </div>
+                  <span className="text-[12px] text-[#64748B] dark:text-slate-400">
+                    {lang === 'ID'
+                      ? `Otomatis menuju WA Owner: ${OWNER_WA_LOCAL}`
+                      : `Routed to Owner WA: ${OWNER_WA_LOCAL}`}
+                  </span>
+                </div>
+              </form>
+            )}
           </div>
         </div>
+      </div>
     </section>
   );
 }

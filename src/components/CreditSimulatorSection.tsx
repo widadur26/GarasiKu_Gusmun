@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Calculator, ChevronRight } from 'lucide-react';
 import { COPY, Lang } from '../data/translations';
 import { VehicleUnit, formatIDR } from '../data/vehicles';
+import { ScrollReveal } from './ScrollReveal';
 
 interface CreditSimulatorSectionProps {
   lang: Lang;
@@ -68,26 +69,26 @@ export function CreditSimulatorSection({
   return (
     <section
       id="kredit"
-      className="py-16 sm:py-20 bg-[#F8FAFC] dark:bg-[#0D1526] transition-colors"
+      className="py-16 sm:py-20 bg-white dark:bg-[#06181D] transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10">
-          <h2 className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-[#1A2B4C] dark:text-white leading-tight text-balance">
+        <ScrollReveal className="max-w-2xl mb-10">
+          <h2 className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-[#0D5466] dark:text-white leading-tight text-balance">
             {t.heading}
           </h2>
           <p className="mt-3 text-[15px] sm:text-[16px] text-[#475569] dark:text-slate-300 leading-relaxed">
             {t.subheading}
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Calculator Controls */}
-          <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#131F36] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 rounded-2xl bg-[#F6F9F9] dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
             {/* Reference Unit Dropdown */}
             <div>
               <label
                 htmlFor="credit-unit-select"
-                className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-2"
+                className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-2"
               >
                 {t.selectUnit}
               </label>
@@ -95,7 +96,7 @@ export function CreditSimulatorSection({
                 id="credit-unit-select"
                 value={selectedUnitId}
                 onChange={(e) => handleSelectUnit(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0D1526] border border-slate-200 dark:border-slate-700 text-[14px] font-medium text-[#1A2B4C] dark:text-white focus:outline-none focus:border-[#0B4FFF] cursor-pointer"
+                className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#082128] border border-slate-200 dark:border-slate-700 text-[14px] font-medium text-[#0D5466] dark:text-white focus:outline-none focus:border-[#0D5466] cursor-pointer"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -110,11 +111,11 @@ export function CreditSimulatorSection({
               <div className="flex items-center justify-between gap-4 mb-2">
                 <label
                   htmlFor="credit-price-range"
-                  className="text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200"
+                  className="text-[13px] font-semibold text-[#0D5466] dark:text-slate-200"
                 >
                   {t.customPrice}
                 </label>
-                <span className="text-[16px] font-extrabold text-[#0B4FFF] dark:text-[#4C82FF] tabular-nums">
+                <span className="text-[16px] font-extrabold text-[#0D5466] dark:text-[#BC832A] tabular-nums">
                   {formatIDR(price)}
                 </span>
               </div>
@@ -129,7 +130,7 @@ export function CreditSimulatorSection({
                   setPrice(Number(e.target.value));
                   setSelectedUnitId('');
                 }}
-                className="w-full accent-[#0B4FFF] cursor-pointer"
+                className="w-full accent-[#0D5466] cursor-pointer"
               />
               <div className="flex justify-between text-[11px] text-slate-400 tabular-nums mt-1">
                 <span>Rp 15 jt</span>
@@ -143,11 +144,11 @@ export function CreditSimulatorSection({
               <div className="flex items-center justify-between gap-4 mb-2">
                 <label
                   htmlFor="credit-dp-range"
-                  className="text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200"
+                  className="text-[13px] font-semibold text-[#0D5466] dark:text-slate-200"
                 >
                   {t.downPayment} ({dpPercent}%)
                 </label>
-                <span className="text-[15px] font-bold text-[#1A2B4C] dark:text-white tabular-nums">
+                <span className="text-[15px] font-bold text-[#0D5466] dark:text-white tabular-nums">
                   {formatIDR(dpAmount)}
                 </span>
               </div>
@@ -159,7 +160,7 @@ export function CreditSimulatorSection({
                 step={5}
                 value={dpPercent}
                 onChange={(e) => setDpPercent(Number(e.target.value))}
-                className="w-full accent-[#FF5500] cursor-pointer"
+                className="w-full accent-[#0D5466] dark:accent-[#BC832A] cursor-pointer"
               />
               <div className="flex justify-between text-[11px] text-slate-400 tabular-nums mt-1">
                 <span>15%</span>
@@ -170,7 +171,7 @@ export function CreditSimulatorSection({
 
             {/* Tenor Segmented Buttons */}
             <div>
-              <span className="block text-[13px] font-semibold text-[#1A2B4C] dark:text-slate-200 mb-2.5">
+              <span className="block text-[13px] font-semibold text-[#0D5466] dark:text-slate-200 mb-2.5">
                 {t.tenor}
               </span>
               <div className="grid grid-cols-3 gap-3">
@@ -183,8 +184,8 @@ export function CreditSimulatorSection({
                       onClick={() => setTenorMonths(opt.months)}
                       className={`py-3 rounded-xl text-[14px] font-bold border transition-all tabular-nums cursor-pointer ${
                         active
-                          ? 'bg-[#0B4FFF] border-[#0B4FFF] text-white shadow-sm'
-                          : 'bg-[#F8FAFC] dark:bg-[#0D1526] border-slate-200 dark:border-slate-700 text-[#334155] dark:text-slate-300 hover:border-[#0B4FFF]'
+                          ? 'bg-[#0D5466] border-[#0D5466] text-white shadow-sm'
+                          : 'bg-white dark:bg-[#082128] border-slate-200 dark:border-slate-700 text-[#334155] dark:text-slate-300 hover:border-[#0D5466]'
                       }`}
                     >
                       {lang === 'ID' ? opt.labelId : opt.labelEn}
@@ -196,9 +197,9 @@ export function CreditSimulatorSection({
           </div>
 
           {/* Right Summary Result Card */}
-          <div className="lg:col-span-5 rounded-2xl bg-[#1A2B4C] dark:bg-[#111D35] text-white p-6 sm:p-8 flex flex-col justify-between border border-white/10">
+          <div className="lg:col-span-5 rounded-2xl bg-[#0D5466] dark:bg-[#082932] text-white p-6 sm:p-8 flex flex-col justify-between border border-white/10">
             <div>
-              <div className="inline-flex items-center gap-2 text-[#FF8C52] text-[13px] font-semibold">
+              <div className="inline-flex items-center gap-2 text-[#BC832A] text-[13px] font-semibold">
                 <Calculator className="w-4 h-4" />
                 <span>{t.monthlyEst}</span>
               </div>
@@ -219,7 +220,7 @@ export function CreditSimulatorSection({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-white/75">{t.totalDpEst}</span>
-                  <span className="font-bold tabular-nums text-[#FF8C52]">
+                  <span className="font-bold tabular-nums text-[#BC832A]">
                     {formatIDR(estimatedTotalDp)}
                   </span>
                 </div>
@@ -236,7 +237,7 @@ export function CreditSimulatorSection({
               <button
                 type="button"
                 onClick={handleApply}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#FF5500] hover:bg-[#E04B00] active:scale-[0.99] text-white text-[14px] font-bold shadow-lg shadow-orange-600/25 transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#BC832A] hover:bg-[#A36F1F] active:scale-[0.99] text-white text-[14px] font-bold shadow-lg shadow-[#BC832A]/25 transition-all cursor-pointer"
               >
                 <span>{t.applyCta}</span>
                 <ChevronRight className="w-4 h-4 shrink-0" />

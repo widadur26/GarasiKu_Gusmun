@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private profile record for an authenticated Gusmun customer (PII isolated to owner only).",
+      "description": "Private profile record for an authenticated Gusmun user (PII isolated to owner and admins).",
       "type": "object",
       "properties": {
         "uid": {
@@ -16,14 +16,14 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "description": "Customer display name."
+          "description": "User display name."
         },
         "email": {
           "type": "string",
           "format": "email",
           "minLength": 3,
           "maxLength": 120,
-          "description": "Verified customer email address."
+          "description": "Verified user email address."
         },
         "photoURL": {
           "type": "string",
@@ -49,80 +49,142 @@
       },
       "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
     },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin Firebase Auth UID matching document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Admin email address."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who added this record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "VehicleListing": {
+      "title": "VehicleListing",
+      "description": "Publicly browsable used car or motorcycle listing managed by showroom admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "brand": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "year": { "type": "integer" },
+        "category": { "type": "string", "enum": ["car", "motorcycle"] },
+        "bodyType": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "price": { "type": "number" },
+        "mileageKm": { "type": "integer" },
+        "transmission": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "fuel": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "plateCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "taxValidUntil": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "highlightId": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "highlightEn": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "captionId": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "captionEn": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "image": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "featuredInHero": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "availability": { "type": "string", "enum": ["tersedia", "dipesan", "terjual"] },
+        "exteriorNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "engineNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "chassisNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "documentsNote": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "brand",
+        "year",
+        "category",
+        "bodyType",
+        "price",
+        "mileageKm",
+        "transmission",
+        "fuel",
+        "location",
+        "plateCode",
+        "taxValidUntil",
+        "highlightId",
+        "highlightEn",
+        "captionId",
+        "captionEn",
+        "image",
+        "featuredInHero",
+        "isPublished",
+        "availability",
+        "exteriorNote",
+        "engineNote",
+        "chassisNote",
+        "documentsNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "VehicleBooking": {
       "title": "VehicleBooking",
-      "description": "Private vehicle booking/reservation submitted by an authenticated customer.",
+      "description": "Private vehicle booking/reservation submitted by an authenticated customer and managed by admins.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Owner Firebase Auth UID."
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "customerName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 80,
-          "description": "Full name of the customer placing the booking."
-        },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "customerPhone": {
           "type": "string",
           "minLength": 8,
           "maxLength": 25,
-          "pattern": "^[0-9+\\-\\s()]+$",
-          "description": "Active WhatsApp number for booking confirmation."
+          "pattern": "^[0-9+\\-\\s()]+$"
         },
         "vehicleId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Identifier of the booked vehicle unit."
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "vehicleName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120,
-          "description": "Display name of the booked vehicle unit."
-        },
-        "vehiclePrice": {
-          "type": "number",
-          "description": "Listed vehicle price in IDR at booking time."
-        },
-        "paymentMethod": {
-          "type": "string",
-          "enum": ["cash", "kredit", "tukar_tambah"],
-          "description": "Preferred purchase payment method."
-        },
+        "vehicleName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "vehiclePrice": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "kredit", "tukar_tambah"] },
         "visitDate": {
           "type": "string",
           "minLength": 10,
           "maxLength": 10,
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-          "description": "Preferred showroom viewing date (YYYY-MM-DD)."
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
         },
-        "notes": {
-          "type": "string",
-          "maxLength": 400,
-          "description": "Optional customer notes or trade-in details."
-        },
+        "notes": { "type": "string", "maxLength": 400 },
+        "adminNote": { "type": "string", "maxLength": 300 },
         "status": {
           "type": "string",
-          "enum": ["menunggu", "dibatalkan"],
-          "description": "Booking lifecycle status; dibatalkan is a terminal state."
+          "enum": ["menunggu", "dikonfirmasi", "selesai", "dibatalkan"]
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the booking was created."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the booking was last updated."
-        }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
         "userId",
@@ -138,55 +200,97 @@
         "updatedAt"
       ]
     },
-    "Testimonial": {
-      "title": "Testimonial",
-      "description": "Public buyer review submitted by an authenticated customer (contains zero PII).",
+    "SellVehicleRequest": {
+      "title": "SellVehicleRequest",
+      "description": "Sell or trade-in vehicle submission from an authenticated customer for admin follow-up.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Author Firebase Auth UID."
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "authorName": {
+        "vehicleType": { "type": "string", "enum": ["car", "motorcycle"] },
+        "brandModel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "year": { "type": "integer" },
+        "mileageText": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "whatsapp": {
           "type": "string",
-          "minLength": 2,
-          "maxLength": 60,
-          "description": "Public buyer name shown on the review card."
+          "minLength": 8,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]+$"
         },
-        "area": {
+        "status": {
           "type": "string",
-          "minLength": 2,
-          "maxLength": 60,
-          "description": "Buyer district/city (e.g., Kesugihan, Cilacap)."
+          "enum": ["baru", "ditinjau", "selesai", "ditolak"]
         },
-        "vehicleBought": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "vehicleType",
+        "brandModel",
+        "year",
+        "whatsapp",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer inquiry submitted via showroom contact form for admin follow-up.",
+      "type": "object",
+      "properties": {
+        "userId": {
           "type": "string",
-          "minLength": 2,
-          "maxLength": 100,
-          "description": "Vehicle model purchased or traded in."
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "rating": {
-          "type": "integer",
-          "description": "Star rating from 1 to 5."
-        },
-        "quote": {
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderPhone": {
           "type": "string",
-          "minLength": 10,
-          "maxLength": 350,
-          "description": "Buyer testimonial text."
+          "minLength": 8,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]+$"
         },
-        "isPublic": {
-          "type": "boolean",
-          "description": "Public visibility flag for published buyer reviews."
-        },
-        "createdAt": {
+        "message": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["baru", "dibaca", "dibalas"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "senderName",
+        "senderPhone",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Public buyer review submitted by an authenticated customer (zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
           "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the testimonial was posted."
-        }
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "vehicleBought": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rating": { "type": "integer" },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 350 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": [
         "userId",
@@ -198,20 +302,114 @@
         "isPublic",
         "createdAt"
       ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public showroom website configuration editable exclusively by admins.",
+      "type": "object",
+      "properties": {
+        "heroTitleMain": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "heroTitleAccent": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "heroSubtitle": { "type": "string", "minLength": 10, "maxLength": 360 },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]+$"
+        },
+        "showroomEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "openHours": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "showroomAddress": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "unitsSoldStat": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "announcementBanner": { "type": "string", "maxLength": 200 },
+        "announcementActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroTitleMain",
+        "heroTitleAccent",
+        "heroSubtitle",
+        "whatsappNumber",
+        "showroomEmail",
+        "openHours",
+        "showroomAddress",
+        "unitsSoldStat",
+        "announcementBanner",
+        "announcementActive",
+        "updatedAt"
+      ]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Real-time notification feed item visible exclusively to showroom admins.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["booking", "sell_request", "contact", "testimonial", "system"]
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "relatedId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "title",
+        "body",
+        "createdByUid",
+        "isRead",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Owner-only private user profiles storing email and optional WhatsApp phone."
+      "description": "Private user profiles isolated to owner and admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role allowlist managed exclusively by verified admins."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleListing" },
+      "description": "Dynamic showroom vehicle catalog (public reads published units; admin full CRUD)."
     },
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/entities/VehicleBooking" },
-      "description": "Customer vehicle reservation orders strictly scoped to the owning user."
+      "description": "Customer vehicle booking orders (owner-scoped + admin management)."
+    },
+    "/sellRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SellVehicleRequest" },
+      "description": "Customer sell/trade-in offers (owner-scoped + admin management)."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Showroom contact inquiries (owner-scoped + admin management)."
     },
     "/testimonials/{testimonialId}": {
       "schema": { "$ref": "#/entities/Testimonial" },
-      "description": "Public verified customer testimonials displayed in the sliding showcase."
+      "description": "Public buyer testimonials (author create/delete + admin moderation)."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global showroom site settings (/siteSettings/main, public get, admin write)."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Real-time admin notification feed (admin-only reads/updates/deletes; verified users may emit unread event notices)."
     }
   }
 }

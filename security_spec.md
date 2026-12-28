@@ -1,24 +1,22 @@
-# Security Specification — Gusmun Jual Mobil & Motor Second
+# Security Specification — Gusmun Showroom & Admin Dashboard
 
 ## 1. Data Invariants
-1. **Default Deny**: All unmatched Firestore paths deny read and write access (`allow read, write: if false`).
-2. **PII Isolation**: `/users/{userId}` and `/bookings/{bookingId}` contain private contact information (`email`, `customerPhone`) and are strictly readable only by the authenticated document owner (`request.auth.uid`). Blanket signed-in reads are forbidden.
-3. **Verified Identity**: All writes require `request.auth != null && request.auth.token.email_verified == true`, and incoming `uid`/`userId` fields must strictly match `request.auth.uid`.
-4. **Strict Schema & Bounds**: Every document enforces exact `hasAll` + `hasOnly` key allowlists, field types, regex patterns, numeric bounds, and string `.size()` limits synchronized with `firebase-blueprint.json`.
-5. **Temporal & Immortality Integrity**: `createdAt` and `updatedAt` must equal `request.time` on creation; `userId`/`uid` and `createdAt` are immutable on updates.
-6. **Terminal State Locking**: Once a booking reaches `status == 'dibatalkan'`, no further updates are permitted.
-7. **Public Review Safety**: `/testimonials/{testimonialId}` contains zero PII, enforces `isPublic == true` in `get`/`list`, and restricts creation/deletion to the verified author.
+1. **Zero-Trust RBAC (`isAdmin()`)**: Admin privileges require `request.auth != null && request.auth.token.email_verified == true` AND either a verified bootstrapped showroom admin email (`ngajibandungan@gmail.com` or `gusmun25@gmail.com`) OR membership document in `/admins/{uid}`. Clients can NEVER self-assign admin privileges.
+2. **PII Isolation**: `/users/{userId}`, `/bookings/{bookingId}`, `/sellRequests/{requestId}`, `/contactMessages/{messageId}`, and `/notifications/{notifId}` are NEVER publicly readable or blanket-readable by other users. Every `get` and `list` enforces `resource.data.userId == request.auth.uid || isAdmin()` (or `isAdmin()` only for `/notifications` and `/admins`).
+3. **Catalog & Site Integrity**: Only `isAdmin()` can create, edit, or delete `/vehicles/{vehicleId}` and `/siteSettings/main`. Public visitors can only view published vehicles (`isPublished == true`) and `/siteSettings/main`.
+4. **Action-Based Updates & Terminal State Locking**: Customers can only cancel their own active (`menunggu`) booking (`status -> dibatalkan`); terminal `dibatalkan` bookings cannot be reopened by non-admins. Only `isAdmin()` can transition bookings to `dikonfirmasi` or `selesai`, or update lead statuses (`sellRequests`, `contactMessages`) and `notifications.isRead`.
+5. **Strict Schema & Server Timestamps**: Every create/update validates required and allowed keys (`hasAll` + `hasOnly`), string `.size()` bounds, regex patterns, and server `request.time` timestamps.
 
-## 2. The "Dirty Dozen" Adversarial Payloads (All MUST Return PERMISSION_DENIED)
-1. **Shadow Field Injection on Booking Create**: Valid booking payload plus ghost field `"isAdminApproved": true`.
-2. **Identity Spoofing on Testimonial Create**: Authenticated user `uidA` submits testimonial with `"userId": "uidB"`.
-3. **Unverified Email Write**: Authenticated token with `email_verified: false` attempts to create a booking.
-4. **Cross-User PII Read**: Authenticated user `uidB` attempts `get` on `/users/uidA` or `/bookings/bookingOfUidA`.
-5. **Unscoped List Query on Bookings**: Authenticated user `uidB` executes `list` on `/bookings` without filtering to `userId == uidB`.
-6. **Backdated Server Timestamp**: Client submits `createdAt` as a client-chosen past timestamp instead of `request.time`.
-7. **ID Poisoning**: Client writes to `/bookings/a...` with a 200-character ID or invalid symbols (`../admin`).
-8. **Denial-of-Wallet Oversized String**: Client submits a 5,000-character `quote` to `/testimonials/{id}`.
-9. **Terminal State Re-opening**: Owner attempts to update a booking from `status: "dibatalkan"` back to `status: "menunggu"`.
-10. **Immutable Field Tampering**: Owner attempts to modify `vehiclePrice` or `createdAt` while cancelling a booking.
-11. **Value Poisoning on Rating**: Client submits testimonial with `"rating": 99` or `"rating": "5"` (wrong type/range).
-12. **Profile Role Escalation**: User attempts to add `"role": "admin"` to `/users/{uid}` during create or update.
+## 2. The "Dirty Dozen" Adversarial Payloads (Must Return PERMISSION_DENIED)
+1. **Self-Admin Escalation**: Regular user tries `setDoc('/admins/{ownUid}', { uid, email, addedBy, createdAt })`.
+2. **Email Spoofing Attack**: Unverified token (`email_verified: false`) with `email: 'ngajibandungan@gmail.com'` tries to read `/notifications` or write `/vehicles`.
+3. **Unauthorized Vehicle Tampering**: Regular customer tries to edit price of `/vehicles/honda-brio-rs-2019` to `1000000`.
+4. **Unauthorized Site Defacement**: Regular customer tries to overwrite `/siteSettings/main` with fake WhatsApp number.
+5. **Cross-User Booking Scraping**: User B queries `list /bookings` without `where('userId', '==', uidB)` or calls `get /bookings/{userABookingId}`.
+6. **Customer Status Forgery**: Customer tries to update own booking `status` from `'menunggu'` to `'dikonfirmasi'` or `'selesai'`.
+7. **Terminal State Bypass**: Customer tries to reopen own cancelled booking (`dibatalkan -> menunggu`).
+8. **Shadow Field Injection**: User creates `/sellRequests/sr_1` with extra ghost field `isApproved: true`.
+9. **Notification Eavesdropping**: Regular customer tries to `list /notifications` or mark an admin notification `isRead: true`.
+10. **Forged Notification Creator**: User A creates `/notifications/nf_1` with `createdByUid: 'userB'` or `isRead: true`.
+11. **Path ID Poisoning**: Attacker writes `/vehicles/${'a'.repeat(200)}` or `/bookings/bad$id!`.
+12. **Client Timestamp Tampering**: Attacker submits `createdAt: Timestamp.fromMillis(1000)` instead of `serverTimestamp()`.
