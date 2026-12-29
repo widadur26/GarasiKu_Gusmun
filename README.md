@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="public/banner-gusmun.png" alt="GarasiKu_Gusmun — Jual Beli Mobil & Motor Second Cilacap" width="100%" />
+</p>
 ## Fitur Utama
 
 ### 1. Website Publik (`/`)
