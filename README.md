@@ -152,16 +152,6 @@
 
 ---
 
-## Akun Awal Dashboard (`/masuk`)
-
-| Role | Username | Password Default | Akses |
-| --- | --- | --- | --- |
-| Super Admin | `superadmin` | `password123` | Akses penuh semua 16 menu |
-| Admin | `admin` | `password123` | Operasional & katalog sesuai matriks role |
-| Karyawan | `karyawan` | `password123` | Akses terbatas sesuai matriks role |
-
-> **Catatan Keamanan:** Segera ubah seluruh password default melalui menu **Akun & Password** atau **Pengguna** sebelum digunakan di lingkungan produksi.
-
 ---
 
 ## Panduan Instalasi & Menjalankan Lokal
