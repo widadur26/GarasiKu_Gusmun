@@ -13,7 +13,7 @@
 - **Multi-Bahasa & Mode Gelap/Terang**: Toggle bahasa (`ID` / `EN`) dan tema terang/gelap pada TopBar.
 - **Animasi Scroll Halus**: Efek muncul teks dan kartu bertahap saat halaman digulir menggunakan Framer Motion.
 
-### 2. Dashboard Admin Mandiri (`/masuk`)
+### 2. Dashboard Admin Mandiri 
 
 - **Splash Intro Logo GM**: Animasi intro 3 detik sebelum menampilkan form login.
 - **Kontrol Akses Berbasis Peran (RBAC)**: 3 level akun (`Super Admin`, `Admin`, `Karyawan`) dengan matriks hak akses per menu yang bisa diatur langsung.
