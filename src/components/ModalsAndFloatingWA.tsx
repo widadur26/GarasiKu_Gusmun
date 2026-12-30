@@ -22,6 +22,7 @@ import {
 } from '../data/ownerContact';
 import { WhatsAppIcon } from './Icons';
 import { UnitBrandStamp } from './UnitBrandStamp';
+import { ChatMascotWidget } from './ChatMascotWidget';
 
 /* ---------------- 1. Unit Detail Modal ---------------- */
 interface UnitDetailModalProps {
@@ -580,7 +581,7 @@ export function WhatsAppFloatingWidget({
     <>
       {open && (
         <div
-          className="fixed bottom-22 right-4 sm:right-6 z-50 w-[min(360px,calc(100vw-2rem))] rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
+          className="fixed bottom-32 sm:bottom-36 right-4 sm:right-6 z-50 w-[min(360px,calc(100vw-2rem))] rounded-2xl bg-white dark:bg-[#0B2A33] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
           role="dialog"
           aria-label={t.title}
         >
@@ -661,15 +662,12 @@ export function WhatsAppFloatingWidget({
         </div>
       )}
 
-      {/* Floating Circular Green WhatsApp Button (Bottom-Right Corner) */}
-      <button
-        type="button"
-        onClick={() => (open ? onClose() : onOpen())}
-        aria-label="Konsultasi via WhatsApp"
-        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EB958] active:scale-95 text-white shadow-xl shadow-emerald-600/30 flex items-center justify-center transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D5466]"
-      >
-        {open ? <X className="w-6 h-6" /> : <WhatsAppIcon className="w-7 h-7" />}
-      </button>
+      {/* Animated Waving Mascot + Greeting Bubble + Glossy Scroll-To-Top Orb */}
+      <ChatMascotWidget
+        lang={lang}
+        open={open}
+        onToggle={() => (open ? onClose() : onOpen())}
+      />
     </>
   );
 }
