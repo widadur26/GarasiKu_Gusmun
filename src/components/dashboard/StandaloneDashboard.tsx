@@ -22,6 +22,7 @@ import {
   MapPin,
   Menu,
   Moon,
+  Route,
   Search,
   Settings,
   ShieldCheck,
@@ -67,6 +68,7 @@ import { Lang } from '../../data/translations';
 import { GarasiKuMark } from '../Icons';
 import { DashboardOverview, formatCompactIDR } from './DashboardOverview';
 import { DashboardVehiclesView } from './DashboardVehiclesView';
+import { DeliveryRouteMonitor } from './DeliveryRouteMonitor';
 import {
   AboutTestimonialsView,
   CreditConfigView,
@@ -114,6 +116,7 @@ const MENU_ITEMS: MenuItemMeta[] = [
   { key: 'motor', label: 'Katalog Motor Bekas', group: 'Utama & Katalog', icon: Bike },
   { key: 'kredit', label: 'Simulasi Kredit', group: 'Utama & Katalog', icon: Calculator },
   { key: 'pesanan', label: 'Pesanan & Jadwal Cek', group: 'Operasional & Pelanggan', icon: CalendarCheck2 },
+  { key: 'pengantaran', label: 'Pengantaran & Rute', group: 'Operasional & Pelanggan', icon: Route },
   { key: 'jual', label: 'Jual / Tukar Tambah', group: 'Operasional & Pelanggan', icon: ArrowLeftRight },
   { key: 'kontak', label: 'Pesan Kontak & WA', group: 'Operasional & Pelanggan', icon: Mail },
   { key: 'notifikasi', label: 'Notifikasi Live', group: 'Operasional & Pelanggan', icon: Bell },
@@ -177,7 +180,14 @@ export function StandaloneDashboard({
   const [rolePermissions, setRolePermissions] = useState<RolePermissionsMatrix>(() => {
     try {
       const saved = window.localStorage.getItem(PERMISSIONS_STORAGE_KEY);
-      if (saved) return JSON.parse(saved) as RolePermissionsMatrix;
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<RolePermissionsMatrix>;
+        return {
+          super_admin: { ...INITIAL_ROLE_PERMISSIONS.super_admin, ...(parsed.super_admin || {}) },
+          admin: { ...INITIAL_ROLE_PERMISSIONS.admin, ...(parsed.admin || {}) },
+          karyawan: { ...INITIAL_ROLE_PERMISSIONS.karyawan, ...(parsed.karyawan || {}) },
+        };
+      }
     } catch {
       // ignore storage errors
     }
@@ -745,7 +755,7 @@ export function StandaloneDashboard({
               <button
                 type="button"
                 onClick={onBackToSite}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D5466] hover:bg-[#0D5466] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D5466] hover:bg-[#093E4B] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>Lihat Website</span>
@@ -843,6 +853,7 @@ export function StandaloneDashboard({
                     onToast={pushToast}
                   />
                 )}
+                {activeMenu === 'pengantaran' && <DeliveryRouteMonitor />}
                 {activeMenu === 'jual' && (
                   <SellRequestsView
                     sellRequests={sellRequests}

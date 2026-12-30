@@ -120,7 +120,7 @@ export function RolePermissionsView({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: idx * 0.06, ease: EASE_OUT_EXPO }}
-              whileHover={{ backgroundColor: 'rgba(11, 79, 255, 0.025)' }}
+              whileHover={{ backgroundColor: 'rgba(13, 84, 102, 0.04)' }}
               className="p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors"
             >
               <div className="space-y-2">

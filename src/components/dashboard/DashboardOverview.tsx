@@ -35,6 +35,7 @@ import {
   DashVehicleItem,
   DashboardMenuKey,
 } from '../../data/dashboardMockData';
+import { DeliveryRouteMonitor } from './DeliveryRouteMonitor';
 
 interface DashboardOverviewProps {
   vehicles: DashVehicleItem[];
@@ -717,6 +718,9 @@ export function DashboardOverview({
         </button>
       </motion.div>
 
+      {/* Illustrative Delivery Route Monitor Card */}
+      <DeliveryRouteMonitor compact onOpenFullView={() => onNavigate('pengantaran')} />
+
       {/* Main Chart Row */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <motion.section
@@ -736,7 +740,7 @@ export function DashboardOverview({
               </h3>
               <p className="text-[12.5px] text-[#64748B] dark:text-slate-400 mt-0.5">
                 {mainChartMode === 'pricing'
-                  ? 'Area biru menunjukkan harga jual · garis oranye memetakan jarak tempuh unit'
+                  ? 'Area hijau teal menunjukkan harga jual · garis emas memetakan jarak tempuh unit'
                   : mainChartMode === 'activity'
                   ? 'Rekap harian pesanan unit, penawaran jual, dan pesan masuk'
                   : 'Jumlah stok per tahun produksi dan rata-rata valuasinya'}
@@ -1099,7 +1103,7 @@ export function DashboardOverview({
                 <XAxis type="number" tick={{ fontSize: 11.5, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v} jt`} />
                 <YAxis type="category" dataKey="brand" width={78} tick={{ fontSize: 12, fill: '#475569', fontWeight: 600 }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(11, 79, 255, 0.06)' }}
+                  cursor={{ fill: 'rgba(13, 84, 102, 0.08)' }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const d = payload[0].payload as (typeof brandBarData)[number];

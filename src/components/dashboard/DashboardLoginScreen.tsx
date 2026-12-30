@@ -150,7 +150,7 @@ export function DashboardLoginScreen({
                     delay: 0.25,
                   }}
                 >
-                  <GarasiKuMark className="w-24 h-20 drop-shadow-[0_12px_28px_rgba(11,79,255,0.45)]" inverted />
+                  <GarasiKuMark className="w-24 h-20 drop-shadow-[0_12px_28px_rgba(13,84,102,0.5)]" inverted />
                 </motion.div>
               </div>
 

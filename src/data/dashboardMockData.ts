@@ -7,6 +7,7 @@ export type DashboardMenuKey =
   | 'motor'
   | 'kredit'
   | 'pesanan'
+  | 'pengantaran'
   | 'jual'
   | 'tentang'
   | 'lokasi'
@@ -578,6 +579,7 @@ export const ROLE_MODULES: DashRoleModuleDef[] = [
   { key: 'motor', label: 'Katalog Motor Bekas', group: 'Katalog' },
   { key: 'kredit', label: 'Simulasi Kredit', group: 'Katalog' },
   { key: 'pesanan', label: 'Pesanan & Jadwal Cek', group: 'Operasional' },
+  { key: 'pengantaran', label: 'Pengantaran & Rute', group: 'Operasional' },
   { key: 'jual', label: 'Jual / Tukar Tambah', group: 'Operasional' },
   { key: 'kontak', label: 'Pesan Kontak & WA', group: 'Operasional' },
   { key: 'notifikasi', label: 'Notifikasi Live', group: 'Operasional' },
@@ -598,6 +600,7 @@ export const INITIAL_ROLE_PERMISSIONS: RolePermissionsMatrix = {
     motor: true,
     kredit: true,
     pesanan: true,
+    pengantaran: true,
     jual: true,
     kontak: true,
     notifikasi: true,
@@ -616,6 +619,7 @@ export const INITIAL_ROLE_PERMISSIONS: RolePermissionsMatrix = {
     motor: true,
     kredit: true,
     pesanan: true,
+    pengantaran: true,
     jual: true,
     kontak: true,
     notifikasi: true,
@@ -634,6 +638,7 @@ export const INITIAL_ROLE_PERMISSIONS: RolePermissionsMatrix = {
     motor: true,
     kredit: false,
     pesanan: true,
+    pengantaran: true,
     jual: true,
     kontak: true,
     notifikasi: true,

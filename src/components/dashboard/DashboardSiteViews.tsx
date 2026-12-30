@@ -173,7 +173,7 @@ export function HeroSectionView({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelClass}>Teks Aksen Biru</label>
+              <label className={labelClass}>Teks Aksen Emas</label>
               <input
                 type="text"
                 value={draft.titleAccent}
